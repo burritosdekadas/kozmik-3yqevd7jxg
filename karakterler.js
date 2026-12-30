@@ -3,8 +3,8 @@
 'use strict';
 const TAU = Math.PI * 2;
 /* dört forma: f = arayüz ve halka rengi */
-const FORMA = [{ forma: '#f7b51c', serit: '#ae1220', f: '#ffc21f', y: '#5c0a12', ad: 'Sarı kırmızı' }, { forma: '#1b1c21', serit: '#f4f2ec', f: '#f4f2ec', y: '#17181c', ad: 'Siyah beyaz' }, { forma: '#0f7f41', serit: '#cf1a2c', f: '#36c26b', y: '#7d0d18', ad: 'Yeşil kırmızı' }, { forma: '#1a2c74', serit: '#f9cf1d', f: '#5b83ff', y: '#0d1740', ad: 'Sarı lacivert' }];
-const RENK = { gunes: FORMA[0], ay: FORMA[1] }, formaKoy = l => { RENK.gunes = FORMA[l[0]]; RENK.ay = FORMA[l[1]]; const s = document.documentElement.style; [RENK.gunes, RENK.ay].forEach((r, i) => { s.setProperty('--f' + i, r.f); s.setProperty('--y' + i, r.y); }); Arena.formalar(); };
+const FORMA = [{ forma: '#f7b51c', serit: '#ae1220', f: '#ffc21f', y: '#5c0a12', ad: 'Sarı kırmızı', takim: 'Güneş', kod: 'gunes' }, { forma: '#1b1c21', serit: '#f4f2ec', f: '#f4f2ec', y: '#17181c', ad: 'Siyah beyaz', takim: 'Ay', kod: 'ay' }, { forma: '#0f7f41', serit: '#cf1a2c', f: '#36c26b', y: '#7d0d18', ad: 'Yeşil kırmızı', takim: 'Dünya', kod: 'dunya' }, { forma: '#1a2c74', serit: '#f9cf1d', f: '#5b83ff', y: '#0d1740', ad: 'Sarı lacivert', takim: 'Neptün', kod: 'neptun' }];
+const RENK = { gunes: FORMA[0], ay: FORMA[1] }, formaKoy = l => { RENK.gunes = FORMA[l[0]]; RENK.ay = FORMA[l[1]]; const s = document.documentElement.style; [RENK.gunes, RENK.ay].forEach((r, i) => { s.setProperty('--f' + i, r.f); s.setProperty('--y' + i, r.y); document.querySelectorAll(`.ts.t${i} i, #tAd${i}`).forEach(e => { e.textContent = e.id && Durum.mod === 'karsi' ? i + 1 + '. oyuncu' : r.takim; }); }); Arena.formalar(); };
 
 /* Yazıyla verilen her renk doğrusal ışık uzayına çevrilir; böylece ışık ve gölge gerçekçi hesaplanır. */
 { const eski = THREE.Color.prototype.set; THREE.Color.prototype.set = function (v) { eski.call(this, v); if (typeof v === 'string') this.convertSRGBToLinear(); return this; }; }
