@@ -38,6 +38,12 @@ const potaX = t => YON[t] * SAHA.px, ozgur = p => p.mod === 'normal', dusuk = p 
 const yakinlar = (p, r) => M.takim[1 - p.t].filter(q => uzak(p, q) < r);
 function enYakin(l, o) { let b = null, d = 1e9; for (const q of l) { const u = uzak(q, o); if (u < d) { d = u; b = q; } } return b; }
 
+/* top bizde değilken oyuncu kendiliğinden topa en yakın arkadaşa geçer; elle değiştirince bir süre karışmaz */
+function otoSec(h) {
+  const T = M.top, p = h.p; if (M.kilit || M.faz !== 'oyun' || !p || T.sahip && T.sahip.t === h.t || T.mod === 'pas' && T.veren && T.veren.t === h.t || M.zaman < (h.oto || 0) || !ozgur(p) && !dusuk(p) || p.y > .05) return;
+  const o = T.mod === 'pas' && T.alici ? T.alici : T.mod === 'sut' && T.atan ? { x: potaX(T.atan.t), z: 0 } : T, u = uzak(p, o); if (M.insan.some(k => k !== h && k.t === h.t && uzak(k.p, o) < u)) return;
+  const b = enYakin(M.takim[h.t].filter(q => q.insan == null && !dusuk(q)), o); if (b && uzak(b, o) < u - .8) { kontrol(h, b); h.oto = M.zaman + .6; }
+}
 /* ---------- top ---------- */
 function topVer(p, nasil) {
   const T = M.top, eski = M.sonTop; if (T.sahip === p) return; T.sahip = p; T.mod = 'elde'; T.alici = null; T.iz = 0; M.sonTop = p; p.topT = M.zaman; if (p.mod === 'cal') p.mod = 'normal';
@@ -210,12 +216,12 @@ function adim(dt, girdi) {
   if (M.faz === 'sayi') { if (M.ft > 1.5 && M.sure <= 0) sureBitti(); else if (M.ft > 2.1) { M.faz = 'baslat'; M.ft = 0; const p = M.takim[M.bas][0]; T.mod = 'bekle'; M.verilecek = p; } }
   if (M.faz === 'baslat') { const p = M.verilecek, hx = -YON[p.t] * 11; if (Math.abs(p.x - hx) < 1.2 && Math.abs(p.z) < 1.5 || M.ft > 1.6) { p.x = Math.abs(p.x - hx) > 3 ? hx : p.x; M.faz = 'oyun'; M.koru = M.zaman + 1.6; M.sonTop = null; for (const q of M.oyn) q.mod = q.mod === 'asili' ? 'normal' : q.mod; topVer(p); } }
   if (M.gosteri && M.sure <= 0) M.sure = 60;
-  adamPaylas(0); adamPaylas(1);
+  adamPaylas(0); adamPaylas(1); for (const h of M.insan) otoSec(h);
   for (const p of M.oyn) {
     for (const k in p.fx) if (p.fx[k] > 0) p.fx[k] -= dt; if (M.faz === 'oyun') { const e = p.enerji; p.enerji = Math.min(100, p.enerji + dt * 5.2); if (e < 100 && p.enerji >= 100 && p.insan != null) Ses.cal('dolu'); }
     const G = p.insan != null && girdi ? girdi[p.insan] : null; p.mt += dt;
     if (G) G.bosta = G.mx || G.mz || G.a || G.aBas || G.bBas || G.cBas || G.dBas ? 0 : (G.bosta || 0) + dt; // 2,5 sn dokunulmazsa yapay zekâ yardım eder
-    if (G && G.bosta < 2.5 && (M.faz === 'oyun' || M.faz === 'giris')) { p.on.mx = G.mx; p.on.mz = G.mz; if (M.faz === 'oyun') { const { aBas, bBas, cBas, dBas } = G; G.aBas = G.bBas = G.cBas = G.dBas = false; /* bir basış bir kez işler */ if (aBas) tusA(p); if (bBas) tusB(p); if (cBas) ozelKullan(p); if (dBas && T.sahip !== p) enYakinaGec(M.insan[p.insan], null); } if (p.mod === 'sut' && !p.birak) p.birakIste = !G.a; }
+    if (G && G.bosta < 2.5 && (M.faz === 'oyun' || M.faz === 'giris')) { p.on.mx = G.mx; p.on.mz = G.mz; if (M.faz === 'oyun') { const { aBas, bBas, cBas, dBas } = G; G.aBas = G.bBas = G.cBas = G.dBas = false; /* bir basış bir kez işler */ if (aBas) tusA(p); if (bBas) tusB(p); if (cBas) ozelKullan(p); if (dBas && T.sahip !== p) { const h = M.insan[p.insan]; h.oto = M.zaman + 2.5; enYakinaGec(h, null); } } if (p.mod === 'sut' && !p.birak) p.birakIste = !G.a; }
     else if (M.faz !== 'bitti') zeka(p, dt); else p.on.mx = p.on.mz = 0;
     hareket(p, dt);
   }
