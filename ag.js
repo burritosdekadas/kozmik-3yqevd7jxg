@@ -19,6 +19,7 @@ const Ag = (() => {
   function botDuzen() { for (const t of [0, 1]) while (yerT(t) < 0) { const i = A.oda.bot.map(b => b.t).lastIndexOf(t); if (i < 0) break; A.oda.bot.splice(i, 1); } }
   A.botMu = ch => !!(A.oda && A.oda.bot && A.oda.bot.some(b => b.ch === ch)); A.bos = t => yerT(t);
   A.botEkle = (t, hepsi) => { if (A.rol !== 'kur') return; do { if (yerT(t) < 1) break; A.oda.bot.push({ t, ch: botKar() }); } while (hepsi); duyurOda(); };
+  A.botKoy = (ch, yeni) => { const b = A.rol === 'kur' && A.oda.bot.find(b => b.ch === ch); if (!b || A.oda.oyn.concat(A.oda.bot).some(o => o !== b && o.ch === yeni)) return false; b.ch = yeni; duyurOda(); return true; };
   A.botCikar = ch => { if (A.rol !== 'kur') return; A.oda.bot = A.oda.bot.filter(b => b.ch !== ch); duyurOda(); }; A.botDegis = ch => { const b = A.rol === 'kur' && A.oda.bot.find(b => b.ch === ch); if (!b) return; b.ch = botKar(); duyurOda(); return b.ch; };
   function duyurOda() { botDuzen(); A.bag.forEach(b => yolla(b.c, { t: 'oda', v: SNO, oda: A.oda, no: b.no })); uygula(); }
   function uygula() { const o = A.oda; if (!o) return; sporKoy(o.spor); Durum.kisi = o.kisi; Durum.sure = o.sure; Durum.zor = o.zor; const hep = o.oyn.concat(o.bot); Durum.A = hep.filter(x => !x.t).map(x => x.ch); Durum.B = hep.filter(x => x.t).map(x => x.ch); if (Durum.ekran === 'secim') secCiz(); }

@@ -135,3 +135,5 @@ kbd{display:inline-block;font:700 14px Rubik,sans-serif;background:var(--murdum)
  #cubuk{width:43%}#cubuk::before,#cubuk i{left:var(--x,72px)}#tuslar{right:12px;width:190px;height:200px;transform-origin:100% 100%}#tuslar #tA{width:98px;height:98px}#tuslar #tB{right:106px;width:84px;height:84px}#tuslar #tC{right:3px;bottom:110px;width:90px;height:90px}#tuslar #tD{right:112px;bottom:98px}#tuslar #tB.uzun,#tuslar #tC.uzun{font-size:15px!important}
 }
 @media (max-aspect-ratio:1/1) and (max-width:349px){#tuslar{scale:.84}#cubuk::before{width:112px;height:112px}#cubuk::before,#cubuk i{left:var(--x,62px)}}
+/* karta dokununca değişecek rakip ya da bot */
+.yuva.hedef{outline:3px solid #fff;box-shadow:0 0 0 6px #2c0a1f;animation:hedN .7s infinite alternate}@keyframes hedN{to{outline-color:var(--pembe)}}@media (prefers-reduced-motion:reduce){.yuva.hedef{animation:none}}
