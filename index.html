@@ -15,7 +15,7 @@
 <div id="yukleniyor" role="status"><img src="simge-512.png" alt="" width="170" height="170"><b>KOZMİK SMAÇ</b><div class="yukC"><i id="yukB"></i></div><p id="yukY">Oyun yükleniyor…</p></div>
 <script>let yukE = 0; function yukle(y) { if (y <= yukE) return; yukE = y; document.getElementById("yukB").style.width = y + "%"; document.getElementById("yukY").textContent = "Oyun yükleniyor: %" + Math.round(y); } try { if (sessionStorage.getItem("kozmik-yeni")) document.getElementById("yukY").textContent = "Oyun güncelleniyor…"; } catch (e) { }</script>
 
-<div id="acilis" hidden><p><span>Çınar Ata'nın</span><span>basketbol macerası</span><span>başlıyor</span></p></div>
+<div id="acilis" hidden><p><span>Çınar Ata'nın</span><span>basketbol macerası</span><span>başlıyor</span></p><small>Başlamak için dokun</small></div>
 
 <section id="baslik" class="ekran" hidden>
   <div class="logo"><h1><span>Kozmik</span><span>Smaç</span></h1></div>
@@ -27,7 +27,7 @@
       <button data-mod="online">İnternetten oyna</button>
       <button id="indirB" hidden><img src="simge-192.png" alt="" width="36" height="36"><span>Telefona indir</span></button>
     </div>
-    <div class="modlar kucuk"><button id="nasilB">Nasıl oynanır?</button><button id="sesB">Ses açık</button><button id="tamB" hidden>Tam ekran</button></div><small id="surumY"></small>
+    <div class="modlar kucuk"><button id="nasilB">Nasıl oynanır?</button><button id="muzB">Müzik açık</button><button id="sesB">Ses açık</button><button id="tamB" hidden>Tam ekran</button></div><small id="surumY"></small>
   </div>
 </section>
 
@@ -51,7 +51,7 @@
   <div id="oyuncular"></div>
   <div id="duyuru" aria-live="polite"></div><div id="mini"></div><div id="sutBar"><i></i><u></u></div>
   <div id="tusYazi"></div>
-  <div id="dokun"><div id="cubuk"><i></i></div><div id="tuslar"><button id="tC"><span>Özel</span></button><button id="tB"><span>Pas</span></button><button id="tA"><span>Şut</span></button></div></div>
+  <div id="dokun"><div id="cubuk"><i></i></div><div id="tuslar"><button id="tD" class="yok"><span>Oyuncu değiştir</span></button><button id="tC"><span>Özel</span></button><button id="tB"><span>Pas</span></button><button id="tA"><span>Şut</span></button></div></div>
 </section>
 
 <section id="pencere" hidden><div class="kutu" id="kutu"></div></section>

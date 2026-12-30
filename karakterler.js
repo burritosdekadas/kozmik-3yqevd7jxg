@@ -314,9 +314,15 @@ function karakterYap(ch, takim) {
 
 /* smaçta kolun açısı: top da aynı açıyı izler. tip: 0 tek el, 1 çift el, 2 yel değirmeni, 3 kendi çevresinde tur, 4 tomahawk, 5 turnike, 6 ters turnike */
 function kolAci(tip, u) { const e = (a, b) => { const q = Math.max(0, Math.min(1, (u - a) / (b - a))); return q * q * (3 - 2 * q); }; if (tip === 2) return -1.3 + .9 * e(0, .22) + 3.65 * e(.2, .9); if (tip === 4) return -2.2 - .8 * e(0, .4); if (tip === 3) return -1.7 - 1.25 * e(.1, .7); if (tip > 4) return -.9 - 1.95 * e(.1, .8); return -1.4 - 1.55 * e(0, .7); }
+/* elin verilen noktaya uzanması için omuz ve dirsek açıları (iki kemikli kol) */
+const kolV = new THREE.Vector3(), kolS = [0, 0, 0];
+function kolCoz(R, kol, on, hedef, x0) {
+  kolV.copy(hedef); kol.parent.worldToLocal(kolV); kolV.sub(kol.position); const a = Math.max(.12, on.position.length()), b = Math.max(.12, (R.b.kol || .75) - a), D = Math.max(Math.abs(a - b) + .04, Math.min((a + b) * .985, kolV.length() || .1)), c = v => Math.acos(Math.max(-1, Math.min(1, v)));
+  kolV.normalize(); let x = Math.atan2(-kolV.z, -kolV.y) + c((a * a + D * D - b * b) / (2 * a * D)); while (x - x0 > Math.PI) x -= TAU; while (x - x0 < -Math.PI) x += TAU; kolS[0] = x; kolS[1] = Math.asin(kolV.x); kolS[2] = c((a * a + b * b - D * D) / (2 * a * b)) - Math.PI; return kolS;
+}
 /* ---------- duruşlar ---------- */
 function poz(R, s, dt) { // s: {hiz 0-1, mod, t, top, zaman, p, il/ya: ileri ve sağa hız, du: bire bir yakınlığı, tem: temas, yn: rakip sağda +1 solda -1, es: top hangi elde}
-  const hrk = s.mod === 'hrk' || s.mod === 'smac' || s.mod === 'sut', k = 1 - Math.pow(hrk ? .0000006 : .00008, dt), f = s.faz, h = s.hiz, z = s.zaman + R.faz, sn = Math.sin(f), il = s.il == null ? h : s.il, ya = s.ya || 0, du = s.du || 0, tem = s.tem || 0, yn = s.yn || 0, es = s.es == null ? 1 : s.es, u = s.u || 0, yan = s.yan || 1, ai = Math.abs(il), ay = Math.abs(ya);
+  const hrk = s.mod === 'hrk' || s.mod === 'smac' || s.mod === 'sut' || s.mod === 'pas' || s.mod === 'cal', k = 1 - Math.pow(hrk ? .0000006 : .00008, dt), f = s.faz, h = s.hiz, z = s.zaman + R.faz, sn = Math.sin(f), il = s.il == null ? h : s.il, ya = s.ya || 0, du = s.du || 0, tem = s.tem || 0, yn = s.yn || 0, es = s.es == null ? 1 : s.es, u = s.u || 0, yan = s.yan || 1, ai = Math.abs(il), ay = Math.abs(ya);
   let kLx = -sn * 1.05 * il, kRx = -kLx, kLz = .16, kRz = -.16, oL = -.35 - h * .85, oR = oL, bL = sn * .95 * il, bR = -bL, dL = Math.max(0, -Math.cos(f)) * 1.3 * ai + .05, dR = Math.max(0, Math.cos(f)) * 1.3 * ai + .05, bLz = 0, bRz = 0;
   let gx = il * .22, gz = (s.don || 0) * -.05, gt = -sn * .16 * il, kx = -il * .13, ky = 0, com = h * .1, hop = Math.abs(Math.cos(f)) * .07 * ai + Math.sin(z * 2.4) * .012;
   if (h < .1) { kLx = Math.sin(z * 2.4) * .05; kRx = -kLx; }
@@ -346,7 +352,7 @@ function poz(R, s, dt) { // s: {hiz 0-1, mod, t, top, zaman, p, il/ya: ileri ve 
   }
   if (s.mod === 'sut') {
     if (s.kanca) { const q = Math.min(1, s.t / .34); kRx = -.15; kRz = -.3 - 2.6 * q; oR = -.12; kLx = -1.1; kLz = .55; oL = -1.2; gz = -.2; bL = -.9; dL = 1.3; bR = .05; dR = .1; ky = .9; com = 0; }
-    else { const q = Math.min(1, s.t / .18); kLx = -2.45 * q; kRx = -2.7 * q; kLz = -.14; kRz = .1; oL = -.7; oR = s.birak ? -.02 : -.95 + .5 * q; if (s.birak) { kRx = -2.85; kLx = -2.3; kLz = .2; } bL = .1; bR = -.22; dL = .35; dR = .5; gx = s.egil ? -.36 : -.04; kx = s.egil ? .05 : -.25; if (s.egil) { bL = -.55; dL = .7; bR = .15; } com = .22 * (1 - q); }
+    else { const q = Math.min(1, s.t / .18); kLx = -2.45 * q; kRx = -2.7 * q; kLz = -.14; kRz = .1; oL = -.7; oR = s.birak ? -.02 : -.95 + .5 * q; if (s.birak) { kRx = -2.85; kLx = -2.3; kLz = .2; } bL = .1; bR = -.22; dL = .35; dR = .5; gx = s.egil ? -.36 : -.04; kx = s.egil ? .05 : -.25; if (s.egil) { bL = -.55; dL = .7; bR = .15; } com = s.t < .15 ? .52 : .04; if (s.t < .15) { bL = .05; bR = -.1; dL = dR = .1; gx = .16; } }
   }
   if (s.mod === 'smac') {
     const tip = s.tip || 0, a = kolAci(tip, u); com = 0; kRx = a; kRz = -.06; oR = -.12; kLx = -.9; kLz = .85; oL = -.8; bL = -1.1; dL = 1.6; bR = .4; dR = .8; gx = .14; kx = -.4;
@@ -355,6 +361,7 @@ function poz(R, s, dt) { // s: {hiz 0-1, mod, t, top, zaman, p, il/ya: ileri ve 
   }
   if (s.mod === 'asili') { kRx = kLx = -3.05; kLz = -.12; kRz = .12; oL = oR = 0; const q = Math.sin(z * 9) * .4; bL = q; bR = q; dL = dR = .4; gx = q * .3; com = 0; if (s.tip !== 1) { kLx = -.6; kLz = .7; oL = -.6; } }
   if (s.mod === 'zipla') { kLx = kRx = -2.9; kLz = .25; kRz = -.25; oL = oR = -.1; bL = .25; bR = -.2; dL = .5; dR = .6; kx = -.3; com = 0; if (s.blok) { kLx = -1.6; kLz = .5; bR = .5; dR = 1.1; } }
+  if (s.mod === 'pas') { const q = s.birak ? 1 : 0; kLx = kRx = -1.2; kLz = .2; kRz = -.2; oL = oR = -.9; com = .3 - .1 * q; gx = .06 + .24 * q; bL = -.25 - .4 * q; bR = .2 + .25 * q; dL = .35; dR = .25; kx = -.1; if (s.tip === 2) { gx = -.12 + .3 * q; com = .12; } } // göğüs pası: adım alıp iter
   if (s.mod === 'cal') { com += .35; if (es > 0) { kLx = -1.45; oL = -.05; kRx = .5; } else { kRx = -1.45; oR = -.05; kLx = .5; } gx = .46; bL = -.6; bR = .5; dL = .7; gt = es > 0 ? -.35 : .35; }
   if (s.mod === 'sendele') { const q = Math.sin(z * 9); kLx = -.5 + q * .5; kRx = -.5 - q * .5; kLz = 1.25; kRz = -1.25; oL = oR = -.3; gx = -.34; gz = q * .16; kx = .15; bL = -.75; dL = .45; bR = .5; dR = .75; com = .34; bLz = .15; bRz = -.3; }
   if (s.mod === 'sevin') { const q = Math.abs(Math.sin(z * 6)); kLx = kRx = -2.7; kLz = .35 + q * .3; kRz = -kLz; oL = oR = -.3; hop = q * .28; bL = -q * .5; bR = q * .4; dL = q * .8; dR = q * .5; kx = -.2; com = 0; }
@@ -362,8 +369,9 @@ function poz(R, s, dt) { // s: {hiz 0-1, mod, t, top, zaman, p, il/ya: ileri ve 
   if (s.mod === 'poz') { kLz = .75; oL = -1.6; kLx = .1; kRx = -1.25 + Math.sin(z * 3) * .04; oR = -.6; kRz = -.1; gz = .03; bL = -.05; bR = .06; }
   if (s.bak) ky = yan * 1.1;
   com = Math.min(.8, com); bL -= com * .72; bR -= com * .72; dL += com * 1.38; dR += com * 1.38; const gy = hop - R.b.bacak * (1 - (Math.cos(com * .72) + Math.cos(com * .66)) / 2) - R.b.bacak * .5 * (1 - Math.cos(Math.max(Math.abs(bLz), Math.abs(bRz))));
-  const y = (e, a, v) => { e.rotation[a] += (v - e.rotation[a]) * k; }, kol = (e, v) => { if (v - e.rotation.x < -3.8) e.rotation.x -= TAU; else if (v - e.rotation.x > 3.8) e.rotation.x += TAU; y(e, 'x', v); };
-  kol(R.kolL, kLx); kol(R.kolR, kRx); y(R.kolL, 'z', kLz); y(R.kolR, 'z', kRz); y(R.onL, 'x', oL); y(R.onR, 'x', oR);
+  let wL = 0, wR = 0; if (s.iL && s.iL.w > .01) { wL = s.iL.w; const c = kolCoz(R, R.kolL, R.onL, s.iL.v, kLx); kLx += (c[0] - kLx) * wL; kLz += (c[1] - kLz) * wL; oL += (c[2] - oL) * wL; } if (s.iR && s.iR.w > .01) { wR = s.iR.w; const c = kolCoz(R, R.kolR, R.onR, s.iR.v, kRx); kRx += (c[0] - kRx) * wR; kRz += (c[1] - kRz) * wR; oR += (c[2] - oR) * wR; }
+  const hz = 1 - Math.pow(1e-11, dt), kSol = k + (hz - k) * wL, kSag = k + (hz - k) * wR, y = (e, a, v, q = k) => { e.rotation[a] += (v - e.rotation[a]) * q; }, kol = (e, v, q) => { if (v - e.rotation.x < -3.8) e.rotation.x -= TAU; else if (v - e.rotation.x > 3.8) e.rotation.x += TAU; y(e, 'x', v, q); };
+  kol(R.kolL, kLx, kSol); kol(R.kolR, kRx, kSag); y(R.kolL, 'z', kLz, kSol); y(R.kolR, 'z', kRz, kSag); y(R.onL, 'x', oL, kSol); y(R.onR, 'x', oR, kSag);
   y(R.bacakL, 'x', bL); y(R.bacakR, 'x', bR); y(R.bacakL, 'z', bLz); y(R.bacakR, 'z', bRz); y(R.dizL, 'x', dL); y(R.dizR, 'x', dR); y(R.govde, 'x', gx); y(R.govde, 'z', gz); y(R.govde, 'y', gt); y(R.kafa, 'x', kx); y(R.kafa, 'y', ky - gt * .8);
   R.cy = (R.cy || 0) + (gy - (R.cy || 0)) * k; R.govde.position.y = R.bacakL.position.y = R.bacakR.position.y = R.b.bacak + R.cy; const g = z % 3.6; R.gozler.scale.y = g < .13 ? .1 : 1;
   if (R.tick) R.tick(z, s.p);

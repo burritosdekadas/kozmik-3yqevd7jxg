@@ -12,9 +12,9 @@ const Ses = (() => {
     evKur(); setTimeout(() => spikerKur(tribunKur), 900);
   }
   /* ana ekran ve takım seçme müziği: muzik.js'teki özgün beste, hafif çalar; maç başlayınca susar */
-  let evK, ev = true; const EV = .17, coz = (s, f, h) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); c.decodeAudioData(u.buffer, f, h); };
-  function evKur() { if (!self.MUZIK) return; coz(MUZIK.ses, x => { evK = c.createGain(); evK.gain.value = 0; evK.connect(ana); const w = c.createBufferSource(); w.buffer = x; w.loop = true; w.loopStart = .2; w.loopEnd = .2 + MUZIK.dongu; w.connect(evK); w.start(c.currentTime + .05, .27); evK.gain.setTargetAtTime(ev ? EV : 0, c.currentTime + .05, .25); }, () => { }); }
-  function yer(ad) { ev = ad !== 'mac'; if (!c) return; const t = c.currentTime; for (const [k, v] of [[evK, ev ? EV : 0], [trbK, ev ? .1 : TRB]]) if (k) { k.gain.cancelScheduledValues(t); k.gain.setTargetAtTime(v, t, .3); } }
+  let evK, ev = true, mzk = true; const EV = .17, coz = (s, f, h) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); c.decodeAudioData(u.buffer, f, h); };
+  function evKur() { if (!self.MUZIK) return; coz(MUZIK.ses, x => { evK = c.createGain(); evK.gain.value = 0; evK.connect(ana); const w = c.createBufferSource(); w.buffer = x; w.loop = true; w.loopStart = .2; w.loopEnd = .2 + MUZIK.dongu; w.connect(evK); w.start(c.currentTime + .05, .27); evK.gain.setTargetAtTime(ev && mzk ? EV : 0, c.currentTime + .05, .25); }, () => { }); }
+  function yer(ad) { ev = ad !== 'mac'; if (!c) return; const t = c.currentTime; for (const [k, v] of [[evK, ev && mzk ? EV : 0], [trbK, ev ? .1 : TRB]]) if (k) { k.gain.cancelScheduledValues(t); k.gain.setTargetAtTime(v, t, .3); } }
   /* tribün: onlarca kişinin uğultusu bir kez hesaplanır, sonra döner durur */
   let trb, trbK, spk, spkK, konus = null; const TRB = .3, sonS = {};
   function tribunKur() {
@@ -57,7 +57,7 @@ const Ses = (() => {
   function cal() {
     if (!c || c.state !== 'running') return; if (sonra < c.currentTime - .3) sonra = c.currentTime + .05; const s = 60 / 112 / 4;
     while (sonra < c.currentTime + .2) {
-      const b = adim % 16, o = (adim >> 4) % 4, t = sonra + (b % 2 ? s * .18 : 0), kat = (adim >> 6) % 4; if (acik && !(ev && self.MUZIK)) {
+      const b = adim % 16, o = (adim >> 4) % 4, t = sonra + (b % 2 ? s * .18 : 0), kat = (adim >> 6) % 4; if (acik && mzk && !(ev && self.MUZIK)) {
         if (b % 8 === 0 || b === 10) ton(130, .16, { f2: 42, v: .8, t, c: muz }); if (b === 4 || b === 12) { hisi(.15, { f: 1900, v: .5, t, c: muz }); ton(210, .08, { f2: 140, v: .3, t, c: muz }); } hisi(b % 4 === 2 ? .09 : .03, { tip: 'highpass', f: 7500, v: .16, t, c: muz });
         if (bas[b]) ton(nota(kok[o] + (b === 14 ? 12 : b === 11 ? 10 : 0)), .2, { tip: 'triangle', v: .75, t, c: muz }); if (kat && b % 2 === 0 && (adim * 7) % 5) ton(nota(kok[o] + 24 + ez[o][(b / 2 + (kat > 1 ? o : 0)) % 4]), .16, { tip: 'square', v: .07, t, c: muz }); if (kat > 1 && (b === 0 || b === 6)) for (const e of [0, 7, 15]) ton(nota(kok[o] + 24 + (e === 15 && o === 2 ? 16 : e)), .32, { tip: 'sawtooth', v: .045, t, c: muz });
       } sonra += s; adim++;
@@ -71,6 +71,6 @@ const Ses = (() => {
   };
   return {
     baslat, yer, cal(n, a) { if (c && acik) E[n](a); }, soyle, get konus() { return konus; }, get hazir() { return [!!trb, !!spk]; },
-    ac(v) { acik = v; if (ana) ana.gain.value = v ? .8 : 0; }, get acik() { return acik; }, dur(v) { if (c) v ? c.suspend() : c.resume(); }
+    ac(v) { acik = v; if (ana) ana.gain.value = v ? .8 : 0; }, get acik() { return acik; }, muzik(v) { mzk = v; yer(ev ? 'baslik' : 'mac'); }, get mzk() { return mzk; }, get calar() { return !!c && c.state === 'running'; }, dur(v) { if (c) v ? c.suspend() : c.resume(); }
   };
 })();
