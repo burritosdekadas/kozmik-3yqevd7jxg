@@ -12,7 +12,8 @@
 </head>
 <body>
 <canvas id="ekran"></canvas>
-<div id="yukleniyor"><b>KOZMİK SMAÇ</b><p>Titan Arena hazırlanıyor…</p></div>
+<div id="yukleniyor" role="status"><img src="simge-512.png" alt="" width="170" height="170"><b>KOZMİK SMAÇ</b><div class="yukC"><i id="yukB"></i></div><p id="yukY">Oyun yükleniyor…</p></div>
+<script>let yukE = 0; function yukle(y) { if (y <= yukE) return; yukE = y; document.getElementById("yukB").style.width = y + "%"; document.getElementById("yukY").textContent = "Oyun yükleniyor: %" + Math.round(y); } try { if (sessionStorage.getItem("kozmik-yeni")) document.getElementById("yukY").textContent = "Oyun güncelleniyor…"; } catch (e) { }</script>
 
 <div id="acilis" hidden><p><span>Çınar Ata'nın</span><span>basketbol macerası</span><span>başlıyor</span></p></div>
 
@@ -30,7 +31,8 @@
   </div>
 </section>
 
-<div id="surumK" role="status" hidden><div><b>Yeni sürüm hazır!</b><span id="surumN"></span></div><button id="guncelle" class="ana">Güncelle</button><button id="sonraB">Sonra</button></div>
+<div id="surumK" role="dialog" aria-labelledby="surumH" hidden><div class="surumI"><img src="simge-192.png" alt="" width="84" height="84"><b id="surumH">Yeni sürüm hazır!</b><p>Oyunun eski sürümünü açtın. Güncelle tuşuna bas, yenisi hemen açılsın.</p><span id="surumN"></span><div class="modlar"><button id="guncelle" class="ana">Güncelle</button><button id="sonraB">Sonra</button></div></div></div>
+<div id="bildir" role="status" hidden></div>
 
 <section id="secim" class="ekran" hidden>
   <header><button id="geriB" aria-label="Geri">Geri</button><h2 id="secBas">Takımını kur</h2><button id="davet" hidden>Arkadaş çağır</button></header>
@@ -54,17 +56,18 @@
 
 <section id="pencere" hidden><div class="kutu" id="kutu"></div></section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="surum.js"></script>
-<script src="karakterler.js"></script>
-<script src="hayvanlar.js"></script>
-<script src="insan.js"></script>
-<script src="arena.js"></script>
-<script src="spiker.js"></script>
-<script src="ses.js"></script>
-<script src="oyun.js"></script>
-<script src="ag.js"></script>
-<script src="arayuz.js"></script>
-<script src="kur.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="yukle(8)"></script>
+<script src="surum.js" onload="yukle(10)"></script>
+<script src="karakterler.js" onload="yukle(14)"></script>
+<script src="hayvanlar.js" onload="yukle(18)"></script>
+<script src="insan.js" onload="yukle(24)"></script>
+<script src="arena.js" onload="yukle(32)"></script>
+<script src="spiker.js" onload="yukle(42)"></script>
+<script src="muzik.js"></script>
+<script src="ses.js" onload="yukle(44)"></script>
+<script src="oyun.js" onload="yukle(48)"></script>
+<script src="ag.js" onload="yukle(50)"></script>
+<script src="arayuz.js" onload="yukle(54)"></script>
+<script src="kur.js" onload="yukle(56)"></script>
 </body>
 </html>

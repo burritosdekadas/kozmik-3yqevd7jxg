@@ -9,8 +9,12 @@ const Ses = (() => {
     muz = c.createGain(); muz.gain.value = .26; muz.connect(ana); efk = c.createGain(); efk.gain.value = .8; efk.connect(ana);
     gur = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = gur.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     sonra = c.currentTime + .1; setInterval(cal, 60);
-    spikerKur(tribunKur);
+    evKur(); setTimeout(() => spikerKur(tribunKur), 900);
   }
+  /* ana ekran ve takım seçme müziği: muzik.js'teki özgün beste, hafif çalar; maç başlayınca susar */
+  let evK, ev = true; const EV = .17, coz = (s, f, h) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); c.decodeAudioData(u.buffer, f, h); };
+  function evKur() { if (!self.MUZIK) return; coz(MUZIK.ses, x => { evK = c.createGain(); evK.gain.value = 0; evK.connect(ana); const w = c.createBufferSource(); w.buffer = x; w.loop = true; w.loopStart = .2; w.loopEnd = .2 + MUZIK.dongu; w.connect(evK); w.start(c.currentTime + .05, .27); evK.gain.setTargetAtTime(ev ? EV : 0, c.currentTime + .05, .25); }, () => { }); }
+  function yer(ad) { ev = ad !== 'mac'; if (!c) return; const t = c.currentTime; for (const [k, v] of [[evK, ev ? EV : 0], [trbK, ev ? .1 : TRB]]) if (k) { k.gain.cancelScheduledValues(t); k.gain.setTargetAtTime(v, t, .3); } }
   /* tribün: onlarca kişinin uğultusu bir kez hesaplanır, sonra döner durur */
   let trb, trbK, spk, spkK, konus = null; const TRB = .3, sonS = {};
   function tribunKur() {
@@ -25,7 +29,7 @@ const Ses = (() => {
     o.oncomplete = x => {
       const y = x.renderedBuffer, ek = h, L = y.length - ek; trb = c.createBuffer(2, L, h);
       for (let s = 0; s < 2; s++) { const a = y.getChannelData(s), z = trb.getChannelData(s); for (let i = 0; i < L; i++) z[i] = i < ek ? a[i] * Math.sqrt(i / ek) + a[L + i] * Math.sqrt(1 - i / ek) : a[i]; } // ek yeri duyulmasın
-      trbK = c.createGain(); trbK.gain.value = TRB; trbK.connect(ana); const w = c.createBufferSource(); w.buffer = trb; w.loop = true; w.connect(trbK); w.start();
+      trbK = c.createGain(); trbK.gain.value = ev ? .1 : TRB; trbK.connect(ana); const w = c.createBufferSource(); w.buffer = trb; w.loop = true; w.connect(trbK); w.start();
     }; o.startRendering();
   }
   function cosku(v) { // sayıda aynı kalabalık coşar, sonra yatışır
@@ -35,8 +39,7 @@ const Ses = (() => {
   }
   /* spiker: bütün cümleler spiker.js içindeki tek kayıtta. soyle('smac', 'cinar', 4) önce adı, sonra cümleyi okur; önemli olay önemsizin sözünü keser */
   function spikerKur(son) {
-    if (!self.SPIKER) return son(); const b = atob(SPIKER.ses), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    spkK = c.createGain(); spkK.gain.value = 1.15; spkK.connect(ana); c.decodeAudioData(u.buffer, x => { spk = x; son(); }, son);
+    if (!self.SPIKER) return son(); spkK = c.createGain(); spkK.gain.value = 1.15; spkK.connect(ana); coz(SPIKER.ses, x => { spk = x; son(); }, son);
   }
   function soyle(grup, kim, onem = 1, ek) {
     if (!spk || !acik || c.state !== 'running') return; const t = c.currentTime, surer = konus && t < konus.bit;
@@ -54,7 +57,7 @@ const Ses = (() => {
   function cal() {
     if (!c || c.state !== 'running') return; if (sonra < c.currentTime - .3) sonra = c.currentTime + .05; const s = 60 / 112 / 4;
     while (sonra < c.currentTime + .2) {
-      const b = adim % 16, o = (adim >> 4) % 4, t = sonra + (b % 2 ? s * .18 : 0), kat = (adim >> 6) % 4; if (acik) {
+      const b = adim % 16, o = (adim >> 4) % 4, t = sonra + (b % 2 ? s * .18 : 0), kat = (adim >> 6) % 4; if (acik && !(ev && self.MUZIK)) {
         if (b % 8 === 0 || b === 10) ton(130, .16, { f2: 42, v: .8, t, c: muz }); if (b === 4 || b === 12) { hisi(.15, { f: 1900, v: .5, t, c: muz }); ton(210, .08, { f2: 140, v: .3, t, c: muz }); } hisi(b % 4 === 2 ? .09 : .03, { tip: 'highpass', f: 7500, v: .16, t, c: muz });
         if (bas[b]) ton(nota(kok[o] + (b === 14 ? 12 : b === 11 ? 10 : 0)), .2, { tip: 'triangle', v: .75, t, c: muz }); if (kat && b % 2 === 0 && (adim * 7) % 5) ton(nota(kok[o] + 24 + ez[o][(b / 2 + (kat > 1 ? o : 0)) % 4]), .16, { tip: 'square', v: .07, t, c: muz }); if (kat > 1 && (b === 0 || b === 6)) for (const e of [0, 7, 15]) ton(nota(kok[o] + 24 + (e === 15 && o === 2 ? 16 : e)), .32, { tip: 'sawtooth', v: .045, t, c: muz });
       } sonra += s; adim++;
@@ -67,7 +70,7 @@ const Ses = (() => {
     buz: () => { [90, 95, 99, 102].forEach((n, i) => ton(nota(n), .3, { v: .13, t: c && c.currentTime + i * .04 })); }, gum: () => { ton(80, .8, { f2: 26, v: 1 }); hisi(.8, { tip: 'lowpass', f: 300, v: .9 }); }, sevinc: (v = 1) => { cosku(v); hisi(1.7, { f: 900, f2: 1300, v: (trb ? .12 : .42) * v, gir: .15, q: .5 }); for (let i = 0; i < 4 * v; i++) ton(900 + Math.random() * 700, .35, { f2: 1500 + Math.random() * 900, v: .035, t: c && c.currentTime + Math.random() * .7 }); }, off: () => hisi(1, { f: 420, f2: 260, v: .4, gir: .12 }), kazan: () => { [62, 66, 69, 74, 69, 74, 78].forEach((n, i) => { for (const e of [0, 12]) ton(nota(n + e), .32, { tip: e ? 'triangle' : 'square', v: .1, t: c && c.currentTime + i * .15 }); }); }
   };
   return {
-    baslat, cal(n, a) { if (c && acik) E[n](a); }, soyle, get konus() { return konus; }, get hazir() { return [!!trb, !!spk]; },
+    baslat, yer, cal(n, a) { if (c && acik) E[n](a); }, soyle, get konus() { return konus; }, get hazir() { return [!!trb, !!spk]; },
     ac(v) { acik = v; if (ana) ana.gain.value = v ? .8 : 0; }, get acik() { return acik; }, dur(v) { if (c) v ? c.suspend() : c.resume(); }
   };
 })();

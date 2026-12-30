@@ -13,11 +13,12 @@ const Kur = (() => {
       k.append(l, el('p', '', 'Simge gelince oyunu oradan aç. Tek kişilik maçlar internetsiz de oynanır.')); dugmeler(k, [['Tamam', pencereKapat, 1]]); });
   };
   /* sürüm: yenisi arka planda iner, inince uyarı çıkar; maç ve oda sırasında beklenir */
-  async function hazir(w) { bekleyen = w; try { const m = await (await fetch('surum.js?taze=' + Date.now(), { cache: 'no-store' })).text(); not = JSON.parse(m.match(/SURUM\s*=\s*(\{[^}]*\})/)[1]); } catch (e) { not = null; } goster2(); }
+  async function hazir(w) { try { const m = await (await fetch('surum.js?taze=' + Date.now(), { cache: 'no-store' })).text(); not = JSON.parse(m.match(/SURUM\s*=\s*(\{[^}]*\})/)[1]); } catch (e) { not = null; } bekleyen = w; goster2(); }
   function goster2() { const g = bekleyen && !sonra && !gecti && Durum.ekran === 'baslik' && !Ag.rol && $('#pencere').hidden; if (g && kutu.hidden) { $('#surumN').textContent = not && not.no !== SURUM.no ? `Sürüm ${not.no}: ${not.yeni}` : 'Oyunun yenisi indi.'; } kutu.hidden = !g; }
-  $('#guncelle').onclick = () => { if (!bekleyen) return; gecti = true; $('#guncelle').textContent = 'Güncelleniyor…'; bekleyen.postMessage('gec'); setTimeout(() => location.reload(), 4000); }; $('#sonraB').onclick = () => { sonra = true; Ses.cal('geri'); goster2(); };
-  function izleK(w) { if (!w) return; const b = () => { if (w.state === 'installed' && navigator.serviceWorker.controller) hazir(w); }; w.addEventListener('statechange', b); b(); }
+  $('#guncelle').onclick = () => { if (!bekleyen) return; gecti = true; kutu.hidden = true; const y = $('#yukleniyor'); $('#yukY').textContent = 'Oyun güncelleniyor…'; $('#yukB').style.width = '0'; y.classList.add('bekle'); y.hidden = false; try { sessionStorage.setItem('kozmik-yeni', '1'); } catch (e) { } bekleyen.postMessage('gec'); setTimeout(() => location.reload(), 4000); }; $('#sonraB').onclick = () => { sonra = true; Ses.cal('geri'); goster2(); };
+  function izleK(w) { if (!w) return; const b = () => { if (navigator.serviceWorker.controller && !gecti) $('#surumY').textContent = w.state === 'installing' ? 'Yeni sürüm iniyor…' : 'Sürüm ' + SURUM.no; if (w.state === 'installed' && navigator.serviceWorker.controller) hazir(w); }; w.addEventListener('statechange', b); b(); }
   function denetle() { if (!kayit || performance.now() - sonB < 5000) return; sonB = performance.now(); kayit.update().catch(() => { }); }
+  try { if (sessionStorage.getItem('kozmik-yeni')) { sessionStorage.removeItem('kozmik-yeni'); const b = $('#bildir'); b.textContent = 'Oyun güncellendi! Sürüm ' + SURUM.no; const z = setInterval(() => { if (!$('#yukleniyor').hidden || !$('#acilis').hidden) return; clearInterval(z); b.hidden = false; setTimeout(() => { b.hidden = true; }, 4500); }, 300); } } catch (e) { }
   if (acik) {
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (gecti) location.reload(); });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { kayit = r; izleK(r.waiting); izleK(r.installing); r.addEventListener('updatefound', () => izleK(r.installing)); denetle(); }).catch(() => { });
