@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kozmik Smaç</title>
-<meta name="claude:search" content="Kozmik Smaç, tarayıcıda oynanan üç boyutlu uzay basketbolu oyunu. İnsan, hayvan ve uzaylı karakterlerden takım kurulur, 3'e 3, 4'e 4 ya da 5'e 5 maç yapılır; şut, pas, smaç, top çalma ve her karaktere özel hareket vardır. Tek kişi, aynı bilgisayarda iki kişi ya da oda koduyla internetten oynanır, telefonda dokunmatik çalışır. Maçlar Satürn'ün uydusu Titan'daki kalabalık Titan Arena'da oynanır; arkada halkalarıyla Satürn görünür.">
+<meta name="claude:search" content="Kozmik Smaç, tarayıcıda oynanan üç boyutlu uzay basketbolu oyunu. İnsan, hayvan ve uzaylı karakterlerden takım kurulur, 3'e 3, 4'e 4 ya da 5'e 5 maç yapılır; şut, pas, smaç, top çalma ve her karaktere özel hareket vardır. Tek kişi, aynı bilgisayarda iki kişi ya da oda koduyla internetten oynanır, telefonda dokunmatik çalışır. Maçlar Satürn'ün uydusu Titan'daki kalabalık Titan Arena'da oynanır; arkada halkalarıyla Satürn görünür. Aynı oyunun içinde, Merkür Arena'da oynanan voleybol da vardır: servis, manşet, pas, smaç, blok ve plonjon.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="stil.css">
@@ -20,6 +20,7 @@
 <section id="baslik" class="ekran" hidden>
   <div class="logo"><h1><span>Kozmik</span><span>Smaç</span></h1></div>
   <div class="alt">
+    <div class="sec" id="sporS" role="group" aria-label="Hangi oyun"><button data-spor="basket" aria-pressed="true">Basketbol</button><button data-spor="voley" aria-pressed="false">Voleybol</button></div>
     <div class="modlar" id="modlar">
       <button data-mod="tek" class="ana">Tek kişi oyna</button>
       <button data-mod="karsi" class="masa">2 kişi karşılıklı</button>
@@ -66,6 +67,7 @@
 <script src="muzik.js"></script>
 <script src="ses.js" onload="yukle(44)"></script>
 <script src="oyun.js" onload="yukle(48)"></script>
+<script src="voleybol.js" onload="yukle(49)"></script>
 <script src="ag.js" onload="yukle(50)"></script>
 <script src="arayuz.js" onload="yukle(54)"></script>
 <script src="kur.js" onload="yukle(56)"></script>

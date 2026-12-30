@@ -16,7 +16,7 @@ function macKur(o) { // {A:[ch], B:[ch], sure, zor, insan:[{takim}], gosteri}
   }));
   m.takim = [0, 1].map(t => m.oyn.filter(p => p.t === t));
   (o.insan || []).forEach((h, i) => { const k = { i, t: h.takim, p: null }; m.insan.push(k); kontrol(k, m.takim[k.t].filter(p => h.ch ? p.ch.id === h.ch : p.insan == null)[0]); });
-  diz(null); m.top = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, mod: 'bekle', sahip: null, sek: 0, iz: 0 }; Olay.skor(); return m;
+  diz(null); m.top = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, mod: 'bekle', sahip: null, sek: 0, iz: 0 }; if (Arena.stat) Arena.stat(o.voley ? 'merkur' : 'titan'); if (o.voley) Voley.kur(m); Olay.skor(); return m;
 }
 function macSil() { if (!M) return; M.oyn.forEach(p => { sahne.remove(p.R.kok); p.R.kok.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); sahne.remove(p.e.kok); }); topGolge.visible = false; M = null; topAg.visible = false; }
 const E_G = { halka: new THREE.RingGeometry(.52, .68, 34), ok: new THREE.ConeGeometry(.2, .34, 4), yer: new THREE.PlaneGeometry(1, 1) };
@@ -210,7 +210,7 @@ function adamPaylas(t) { // savunmada kim kimi tutar
 
 /* ---------- bir adım ---------- */
 function adim(dt, girdi) {
-  const T = M.top; M.zaman += dt; M.ft += dt; M.sars = Math.max(0, (M.sars || 0) - dt * 1.6); if (M.gosteri && M.faz === 'giris') { M.faz = 'oyun'; havaAt(); }
+  if (M.voley) return Voley.adim(dt, girdi); const T = M.top; M.zaman += dt; M.ft += dt; M.sars = Math.max(0, (M.sars || 0) - dt * 1.6); if (M.gosteri && M.faz === 'giris') { M.faz = 'oyun'; havaAt(); }
   if (M.faz === 'giris') { if (!M.selam && !M.gosteri) { M.selam = 1; Ses.soyle('merhaba', null, 4); } const k = 3 - Math.floor(M.ft - .6); if (M.ft > .6 && k !== M.sayan && k >= 0) { M.sayan = k; if (k > 0) { Olay.duyur(String(k), '#fff3df', .8, 0, '', 1); Ses.cal('tik'); } } if (M.ft > 3.6) { M.faz = 'oyun'; Olay.duyur('Başla!', '#ffd95e', .9, 0, '', 1); Ses.soyle('basla', null, 5); Ses.cal('duduk'); havaAt(); Arena.cos(.7); } }
   if (M.faz === 'oyun') { if (!M.altin) { const e = M.sure; M.sure = Math.max(0, M.sure - dt); if (!M.gosteri) for (const n of [60, 10]) if (e > n && M.sure <= n) Ses.soyle('son' + n, null, 3); if (M.sure < 10 && Math.ceil(e) !== Math.ceil(M.sure) && M.sure > 0 && !M.gosteri) Ses.cal('tik'); } if (M.sure <= 0 && T.mod !== 'sut' && !(T.sahip && T.sahip.mod === 'smac')) sureBitti(); }
   if (M.faz === 'sayi') { if (M.ft > 1.5 && M.sure <= 0) sureBitti(); else if (M.ft > 2.1) { M.faz = 'baslat'; M.ft = 0; const p = M.takim[M.bas][0]; T.mod = 'bekle'; M.verilecek = p; } }
@@ -229,7 +229,8 @@ function adim(dt, girdi) {
   topAdim(dt);
 }
 function havaAt() { const T = M.top; T.mod = 'bos'; T.sahip = null; T.x = 0; T.z = rast(-.3, .3); T.y = 1.8; T.vx = rast(-.6, .6); T.vz = rast(-.6, .6); T.vy = 8.5; M.koru = M.zaman + .5; }
-function sureBitti() { if (M.gosteri) { M.sure = 60; return; } if (M.skor[0] === M.skor[1]) { if (!M.altin) { M.altin = true; M.sure = 1; Olay.duyur('Altın basket! İlk atan kazanır', '#ffd95e', 2.4); Ses.soyle('altin', null, 5); Ses.cal('korna'); if (M.faz === 'sayi') return; M.oyn.forEach(p => p.mod = 'normal'); diz(); havaAt(); } else M.sure = 1; return; } if (M.faz === 'bitti') return; M.faz = 'bitti'; M.ft = 0; Ses.soyle('bitti_' + (M.skor[0] > M.skor[1] ? RENK.gunes : RENK.ay).kod, null, 6, 'veda'); M.top.mod = 'olu'; M.top.sahip = null; Ses.cal('korna'); setTimeout(() => Ses.cal('kazan'), 700); Arena.cos(1.4); Olay.bitti(); }
+function sureBitti() { if (M.gosteri) { M.sure = 60; return; } if (M.skor[0] === M.skor[1]) { if (!M.altin) { M.altin = true; M.sure = 1; Olay.duyur('Altın basket! İlk atan kazanır', '#ffd95e', 2.4); Ses.soyle('altin', null, 5); Ses.cal('korna'); if (M.faz === 'sayi') return; M.oyn.forEach(p => p.mod = 'normal'); diz(); havaAt(); } else M.sure = 1; return; } macBitir(); }
+function macBitir() { if (M.faz === 'bitti') return; M.faz = 'bitti'; M.ft = 0; Ses.soyle('bitti_' + (M.skor[0] > M.skor[1] ? RENK.gunes : RENK.ay).kod, null, 6, 'veda'); M.top.mod = 'olu'; M.top.sahip = null; Ses.cal('korna'); setTimeout(() => Ses.cal('kazan'), 700); Arena.cos(1.4); Olay.bitti(); }
 
 function hareket(p, dt) {
   const T = M.top, bende = T.sahip === p; let mx = p.on.mx, mz = p.on.mz; const b = Math.hypot(mx, mz); if (b > 1) { mx /= b; mz /= b; } p.elS += sinir(p.el - p.elS, -dt * 7, dt * 7);
@@ -292,6 +293,7 @@ function topAdim(dt) {
 const ayakV = new THREE.Vector3(), elL = { v: new THREE.Vector3(), w: 0 }, elR = { v: new THREE.Vector3(), w: 0 };
 /* eller topu izler: her karede sol ve sağ elin dünyadaki hedefi ve ne kadar uyacağı bulunur, kol açısını poz() çözer */
 function elHedef(p, mod, fx, fz) {
+  if (M.voley) return Voley.eller(p, mod, elL, elR, fx, fz);
   const T = M.top, s = T.sahip, rx = -fz, rz = fx, bende = s === p, hr = mod === 'hrk' ? HR[p.hri] : '', L = p.kolB * .97, sh = p.boy * .66, m = p.mt; elL.w = elR.w = 0; let kol = 0;
   const top = (e, y, f, u, w) => { e.v.set(T.x + rx * y + fx * f, T.y + u, T.z + rz * y + fz * f); e.w = w; }, on = (e, y, f, u, w) => { e.v.set(p.x + rx * y + fx * f, p.y + u, p.z + rz * y + fz * f); e.w = w; };
   if (bende) {
@@ -305,15 +307,15 @@ function elHedef(p, mod, fx, fz) {
   return kol;
 }
 function goster(dt) {
-  if (!M) return; const T = M.top, z = M.zaman, s = T.sahip; topAg.visible = T.mod !== 'bekle'; topAg.position.set(T.x, T.y, T.z); topAg.userData.h.visible = false; topAg.userData.m.rotation.x += dt * 9; topAg.userData.m.rotation.z += dt * 3;
+  if (!M) return; const T = M.top, z = M.zaman, s = T.sahip; topAg.visible = T.mod !== 'bekle'; topAg.position.set(T.x, T.y, T.z); topAg.userData.h.visible = false; for (const m of [topAg.userData.m, topAg.userData.v]) { m.rotation.x += dt * 9; m.rotation.z += dt * 3; } Voley.isaret();
   topGolge.visible = topAg.visible && T.y < 3; { const a = Math.max(0, T.y - .3); topGolge.position.set(T.x, .014, T.z); topGolge.scale.setScalar(.62 + a * .5); topGolge.material.opacity = .62 * Math.exp(-a * 1.5); }
   for (const p of M.oyn) {
     const R = p.R, v = Math.hypot(p.vx, p.vz), fx = Math.sin(p.yon), fz = Math.cos(p.yon), il = (p.vx * fx + p.vz * fz) / 6, ya = (p.vx * -fz + p.vz * fx) / 6; let mod = p.mod, q = null, du = 0, tem = 0, yn = 0;
-    if (s === p) q = enYakinR(p); else if (s && s.t !== p.t && uzak(p, s) < 3.4) q = s; else if (T.mod === 'sut' || T.mod === 'bos') q = enYakinR(p); if (q && dusuk(q)) q = null;
+    if (s === p) q = enYakinR(p); else if (s && s.t !== p.t && uzak(p, s) < 3.4) q = s; else if (T.mod === 'sut' || T.mod === 'bos') q = enYakinR(p); if (q && dusuk(q) || M.voley) q = null;
     if (q) { const d = uzak(p, q), r = p.en + q.en; du = sinir((r + 1.9 - d) / 1.1, 0, 1); tem = sinir((r + .72 - d) / .24, 0, 1); yn = sinir(((q.x - p.x) * -fz + (q.z - p.z) * fx) * 1.6, -1, 1); }
-    if (dusuk(p)) mod = 'sendele'; else if (mod === 'normal') { if (M.faz === 'bitti') mod = (M.skor[p.t] > M.skor[1 - p.t]) ? 'sevin' : 'uzgun'; else if (M.faz === 'sayi' && M.ft < 1.3) mod = p.t !== M.bas ? 'sevin' : v < 1 ? 'uzgun' : 'normal'; else if (s && q === s && uzak(p, s) < 3.2) mod = 'savun'; else if (!s && tem > .05 && T.y > 1.6 && Math.abs(T.x) > 6) mod = 'perde'; else if (M.faz === 'giris') mod = v < .5 ? (p.i ? 'savun' : 'poz') : 'normal'; }
+    if (M.voley) mod = Voley.mod(p); else if (dusuk(p)) mod = 'sendele'; else if (mod === 'normal') { if (M.faz === 'bitti') mod = (M.skor[p.t] > M.skor[1 - p.t]) ? 'sevin' : 'uzgun'; else if (M.faz === 'sayi' && M.ft < 1.3) mod = p.t !== M.bas ? 'sevin' : v < 1 ? 'uzgun' : 'normal'; else if (s && q === s && uzak(p, s) < 3.2) mod = 'savun'; else if (!s && tem > .05 && T.y > 1.6 && Math.abs(T.x) > 6) mod = 'perde'; else if (M.faz === 'giris') mod = v < .5 ? (p.i ? 'savun' : 'poz') : 'normal'; }
     const f1 = 1 - Math.pow(.0002, dt); p.yk = (p.yk || 0) + (du - (p.yk || 0)) * f1; p.tk = (p.tk || 0) + (tem - (p.tk || 0)) * f1; p.yo = (p.yo || 0) + (yn - (p.yo || 0)) * f1; const dn = dt ? (((p.yon - (p.yonO == null ? p.yon : p.yonO)) + Math.PI * 3) % TAU - Math.PI) / dt : 0; p.yonO = p.yon; p.dn = (p.dn || 0) + (sinir(dn, -5, 5) - (p.dn || 0)) * f1;
-    R.kok.position.set(p.x, p.y, p.z); R.kok.rotation.y = p.yon; const e = p.e, h = p.insan;
+    R.kok.position.set(p.x, p.y, p.z); R.kok.rotation.set(M.voley ? Voley.egim(p) : 0, p.yon, 0, 'YXZ'); if (M.voley && p.mod === 'dal') R.kok.position.y += .16 * Voley.egim(p); const e = p.e, h = p.insan;
     const ck = elHedef(p, mod, fx, fz); poz(R, { iL: elL, iR: elR, hiz: Math.min(1, v / 6), il: sinir(il, -1.1, 1.25), ya: sinir(ya, -1, 1), don: p.dn * Math.min(1, v / 5), mod, t: p.mt, top: s === p, sek: p.sek || 0, faz: p.faz, zaman: z, p, du: p.yk, tem: p.tk, yn: p.yo, es: ck ? ck : s === p ? p.elS : s && s.t !== p.t ? -s.elS : p.elS, u: p.u, yan: p.yan, hr: HR[p.hri], tip: p.tip, birak: p.birak, siki: p.fx.siki > 0, egil: p.fx.egil > 0, kanca: p.fx.kanca > 0, blok: p.fx.blok > 0, bak: p.fx.bak > 0 }, dt);
     e.kok.position.set(p.x, 0, p.z); e.secili.visible = e.ok.visible = h != null && M.faz !== 'bitti'; if (h != null) { const c = (Ag.mac ? h !== Ag.ben : h) ? '#8ff5e4' : '#ffffff'; e.secili.material.color.set(c); e.ok.material.color.set(c); e.ok.position.y = p.y + p.boy + .5 + Math.sin(z * 6) * .08; e.ok.rotation.y = z * 2; }
     R.kok.updateMatrixWorld(true); const bb = R.b.bacak * R.olcu; e.ayak.forEach((m, i) => { ayakV.set(0, -R.b.bacak * .5, R.b.bacakR * .7).applyMatrix4((i ? R.dizR : R.dizL).matrixWorld); const a = Math.max(0, ayakV.y); m.position.set(ayakV.x - p.x, .013, ayakV.z - p.z); m.rotation.z = p.yon; m.scale.set(.34 + a * .5 + p.en * .2, .5 + a * .5 + p.en * .2, 1); m.material.opacity = .72 * Math.exp(-a * 3.2 / bb); });

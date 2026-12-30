@@ -321,8 +321,9 @@ function kolCoz(R, kol, on, hedef, x0) {
   kolV.normalize(); let x = Math.atan2(-kolV.z, -kolV.y) + c((a * a + D * D - b * b) / (2 * a * D)); while (x - x0 > Math.PI) x -= TAU; while (x - x0 < -Math.PI) x += TAU; kolS[0] = x; kolS[1] = Math.asin(kolV.x); kolS[2] = c((a * a + b * b - D * D) / (2 * a * b)) - Math.PI; return kolS;
 }
 /* ---------- duruşlar ---------- */
+const VDUR = new Set(['servis', 'mans', 'parm', 'vur', 'blokV', 'dal']);
 function poz(R, s, dt) { // s: {hiz 0-1, mod, t, top, zaman, p, il/ya: ileri ve sağa hız, du: bire bir yakınlığı, tem: temas, yn: rakip sağda +1 solda -1, es: top hangi elde}
-  const hrk = s.mod === 'hrk' || s.mod === 'smac' || s.mod === 'sut' || s.mod === 'pas' || s.mod === 'cal', k = 1 - Math.pow(hrk ? .0000006 : .00008, dt), f = s.faz, h = s.hiz, z = s.zaman + R.faz, sn = Math.sin(f), il = s.il == null ? h : s.il, ya = s.ya || 0, du = s.du || 0, tem = s.tem || 0, yn = s.yn || 0, es = s.es == null ? 1 : s.es, u = s.u || 0, yan = s.yan || 1, ai = Math.abs(il), ay = Math.abs(ya);
+  const hrk = s.mod === 'hrk' || s.mod === 'smac' || s.mod === 'sut' || s.mod === 'pas' || s.mod === 'cal' || VDUR.has(s.mod), k = 1 - Math.pow(hrk ? .0000006 : .00008, dt), f = s.faz, h = s.hiz, z = s.zaman + R.faz, sn = Math.sin(f), il = s.il == null ? h : s.il, ya = s.ya || 0, du = s.du || 0, tem = s.tem || 0, yn = s.yn || 0, es = s.es == null ? 1 : s.es, u = s.u || 0, yan = s.yan || 1, ai = Math.abs(il), ay = Math.abs(ya);
   let kLx = -sn * 1.05 * il, kRx = -kLx, kLz = .16, kRz = -.16, oL = -.35 - h * .85, oR = oL, bL = sn * .95 * il, bR = -bL, dL = Math.max(0, -Math.cos(f)) * 1.3 * ai + .05, dR = Math.max(0, Math.cos(f)) * 1.3 * ai + .05, bLz = 0, bRz = 0;
   let gx = il * .22, gz = (s.don || 0) * -.05, gt = -sn * .16 * il, kx = -il * .13, ky = 0, com = h * .1, hop = Math.abs(Math.cos(f)) * .07 * ai + Math.sin(z * 2.4) * .012;
   if (h < .1) { kLx = Math.sin(z * 2.4) * .05; kRx = -kLx; }
@@ -363,6 +364,14 @@ function poz(R, s, dt) { // s: {hiz 0-1, mod, t, top, zaman, p, il/ya: ileri ve 
   if (s.mod === 'zipla') { kLx = kRx = -2.9; kLz = .25; kRz = -.25; oL = oR = -.1; bL = .25; bR = -.2; dL = .5; dR = .6; kx = -.3; com = 0; if (s.blok) { kLx = -1.6; kLz = .5; bR = .5; dR = 1.1; } }
   if (s.mod === 'pas') { const q = s.birak ? 1 : 0; kLx = kRx = -1.2; kLz = .2; kRz = -.2; oL = oR = -.9; com = .3 - .1 * q; gx = .06 + .24 * q; bL = -.25 - .4 * q; bR = .2 + .25 * q; dL = .35; dR = .25; kx = -.1; if (s.tip === 2) { gx = -.12 + .3 * q; com = .12; } } // göğüs pası: adım alıp iter
   if (s.mod === 'cal') { com += .35; if (es > 0) { kLx = -1.45; oL = -.05; kRx = .5; } else { kRx = -1.45; oR = -.05; kLx = .5; } gx = .46; bL = -.6; bR = .5; dL = .7; gt = es > 0 ? -.35 : .35; }
+  /* voleybol: kollar topu elHedef ile izler, burada bacak ve gövde kurulur */
+  if (s.mod === 'bekle') { com += .34; gx = .2; kx = -.26; kLx = kRx = -.62; kLz = .3; kRz = -.3; oL = oR = -.85; bLz += .16; bRz -= .16; }
+  if (s.mod === 'mans') { com += .46; gx = .34; kx = -.42; kLx = kRx = -.85; oL = oR = -.05; bLz += .22; bRz -= .22; }
+  if (s.mod === 'parm') { com += .2; gx = -.03; kx = -.5; kLx = kRx = -2.5; oL = oR = -1; bL -= .12; bR += .2; }
+  if (s.mod === 'servis') { const q = s.birak ? 1 : 0; gx = q ? .26 : -.12; kx = q ? -.1 : -.4; gt = q ? .25 : -.4; ky = -gt; bL = -.3; bR = .28; dR = .3; dL = .12; com = .1; }
+  if (s.mod === 'vur') { const q = Math.max(0, Math.min(1, (u - .4) / .3)); if (s.birak) { gx = .34; bL = -.35; bR = -.2; dL = dR = .45; kx = -.1; gt = .3; com = .04; } else if (u < .42) { com = .5; gx = .4; kLx = kRx = .8; } else { gx = -.34 * q; gt = -.4 * q; ky = .3 * q; bL = .4; bR = .6; dL = 1.1; dR = 1.5; kx = -.35; com = 0; } }
+  if (s.mod === 'blokV') { com = s.t < .05 ? .4 : 0; gx = .06; kx = -.3; bL = .06; bR = -.06; dL = dR = .12; }
+  if (s.mod === 'dal') { com = 0; gx = -.12; kx = -.7; bL = .12; bR = -.05; dL = .5; dR = .25; hop = 0; }
   if (s.mod === 'sendele') { const q = Math.sin(z * 9); kLx = -.5 + q * .5; kRx = -.5 - q * .5; kLz = 1.25; kRz = -1.25; oL = oR = -.3; gx = -.34; gz = q * .16; kx = .15; bL = -.75; dL = .45; bR = .5; dR = .75; com = .34; bLz = .15; bRz = -.3; }
   if (s.mod === 'sevin') { const q = Math.abs(Math.sin(z * 6)); kLx = kRx = -2.7; kLz = .35 + q * .3; kRz = -kLz; oL = oR = -.3; hop = q * .28; bL = -q * .5; bR = q * .4; dL = q * .8; dR = q * .5; kx = -.2; com = 0; }
   if (s.mod === 'uzgun') { kLx = kRx = -.1; oL = oR = -.1; gx = .28; kx = .45; }
