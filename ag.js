@@ -4,7 +4,7 @@
 'use strict';
 const Ag = (() => {
   const OZEL_M = 'Bu özel sayfa dışarıya bağlanamıyor. İnternetten maç, oyunun kendi adresinde açılacak.', SNO = self.SURUM.no, ON = 'kozmiksmac-', HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789', ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }] };
-  const MOD = ['normal', 'zipla', 'sut', 'cal', 'smac', 'asili', 'hrk', 'pas', 'servis', 'mans', 'parm', 'vur', 'blokV', 'dal'], TOP = ['elde', 'pas', 'sut', 'bos', 'olu', 'bekle', 'uc'], FAZ = ['giris', 'oyun', 'sayi', 'baslat', 'bitti'], FX = ['hiz', 'sendele', 'siki', 'sicak', 'egil', 'kanca', 'blok', 'cal', 'bak'], BAS = 16, OY = 16;
+  const MOD = ['normal', 'zipla', 'sut', 'cal', 'smac', 'asili', 'hrk', 'pas', 'servis', 'mans', 'parm', 'vur', 'blokV', 'dal'], TOP = ['elde', 'pas', 'sut', 'bos', 'olu', 'bekle', 'uc'], FAZ = ['giris', 'oyun', 'sayi', 'baslat', 'bitti'], FX = ['hiz', 'sendele', 'siki', 'sicak', 'egil', 'kanca', 'blok', 'cal', 'bak', 'baski', 'sikis'], BAS = 16, OY = 16;
   const A = { rol: null, kod: '', ben: 0, mac: false, oda: null, bag: [], durum() { } }; let peer = null, con = null, ol = [], sarili = false, gz = 0, sonVeri = 0, anlik = [], tz = 0, say = [0, 0, 0, 0], bekci = 0, sonGitti = false, sira = 0;
   const yolla = (c, o) => { try { if (c && c.open) c.send(typeof o === 'string' || o instanceof ArrayBuffer ? o : JSON.stringify(o)); } catch (e) { } }, herkese = o => { const m = typeof o === 'string' || o instanceof ArrayBuffer ? o : JSON.stringify(o); A.bag.forEach(b => yolla(b.c, m)); };
   const kapali = () => /claude/.test(location.hostname);
