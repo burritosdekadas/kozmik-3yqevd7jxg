@@ -119,3 +119,19 @@ kbd{display:inline-block;font:700 14px Rubik,sans-serif;background:var(--murdum)
 #tusYazi span{padding:3px 8px;margin:-3px -4px;border-radius:10px;transition:background-color .07s}#tusYazi span.bas{background:var(--sari);color:var(--murdum)}#tusYazi span.bas kbd{transform:translateY(2px);background:#fff}
 #cubuk:active::before{border-color:#fff;background:#2c0a1fa6}
 #tusYazi span.pasif{opacity:.5}
+
+/* odadaki botlar */
+.yuva{position:relative}.yuva small{position:absolute;left:0;right:0;bottom:0;font:900 10px/1.25 Rubik,sans-serif;letter-spacing:.03em;background:#2c0a1fe0;color:#fff}#davet,#secBas{white-space:nowrap}
+/* dik telefon: hiçbir tuş ötekine binmesin */
+@media (max-aspect-ratio:1/1){
+ #secim{grid-template-rows:auto minmax(min-content,31fr) minmax(0,52fr) auto auto}#secim header{gap:10px;justify-content:space-between}#secim header h2{font-size:clamp(15px,4.8vw,30px)}#geriB,#davet{padding:8px 12px;font-size:clamp(13px,3.9vw,16px);flex:none}
+ #vitrin{padding:8px 12px}#vAd{font-size:clamp(20px,6vw,34px)}#vOz{font-size:13px;line-height:1.28;margin:3px 0 5px}#vStat div{font-size:13px;grid-template-columns:68px 1fr;line-height:1.25}.kart span{font-size:min(12px,3.05vw)}
+ .kadro .karis{padding:2px 9px;font-size:13px;min-height:34px;white-space:nowrap}
+ #tabela{max-width:calc(100% - 82px);font-size:clamp(12px,4vw,24px)}#tabela .ts{padding:6px clamp(7px,2.4vw,16px);gap:clamp(5px,1.8vw,12px)}#saat{padding:6px clamp(6px,2vw,14px);min-width:3.7em;white-space:nowrap}
+ #cubuk::before,#cubuk i{left:var(--x,80px);bottom:var(--y,max(80px,calc(env(safe-area-inset-bottom) + 72px)))}
+ #mini{top:max(150px,calc(env(safe-area-inset-top) + 118px))}
+}
+@media (max-aspect-ratio:1/1) and (max-width:399px){
+ #cubuk{width:43%}#cubuk::before,#cubuk i{left:var(--x,72px)}#tuslar{right:12px;width:190px;height:200px;transform-origin:100% 100%}#tuslar #tA{width:98px;height:98px}#tuslar #tB{right:106px;width:84px;height:84px}#tuslar #tC{right:3px;bottom:110px;width:90px;height:90px}#tuslar #tD{right:112px;bottom:98px}#tuslar #tB.uzun,#tuslar #tC.uzun{font-size:15px!important}
+}
+@media (max-aspect-ratio:1/1) and (max-width:349px){#tuslar{scale:.84}#cubuk::before{width:112px;height:112px}#cubuk::before,#cubuk i{left:var(--x,62px)}}

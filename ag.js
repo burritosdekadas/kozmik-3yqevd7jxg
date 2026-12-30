@@ -12,18 +12,24 @@ const Ag = (() => {
   const HATA = { 'peer-unavailable': 'Bu kodla açık bir oda bulunamadı. Kodu kontrol et.', 'browser-incompatible': 'Bu tarayıcı internetten maçı desteklemiyor.' }, hataM = e => HATA[e && e.type] || 'Buluşma yerine bağlanılamadı. İnternetini kontrol edip yeniden dene.';
 
   /* ---------- oda ---------- */
-  const bosKar = () => { const d = new Set(A.oda.oyn.map(o => o.ch)); return (KADRO.find(k => k.aile && !d.has(k.id)) || KADRO.find(k => !d.has(k.id))).id; };
+  const bosKar = () => { const d = new Set(A.oda.oyn.concat(A.oda.bot).map(o => o.ch)); return (KADRO.find(k => k.aile && !d.has(k.id)) || KADRO.find(k => !d.has(k.id))).id; };
   const sayT = t => A.oda.oyn.filter(o => o.t === t).length;
-  function duyurOda() { A.bag.forEach(b => yolla(b.c, { t: 'oda', v: SNO, oda: A.oda, no: b.no })); uygula(); }
-  function uygula() { const o = A.oda; if (!o) return; sporKoy(o.spor); Durum.kisi = o.kisi; Durum.sure = o.sure; Durum.zor = o.zor; Durum.A = o.oyn.filter(x => !x.t).map(x => x.ch); Durum.B = o.oyn.filter(x => x.t).map(x => x.ch); if (Durum.ekran === 'secim') secCiz(); }
+  /* botlar: kuran ekler, çıkarır, değiştirir; gerçek oyuncu gelince yer açarlar */
+  const yerT = t => A.oda.kisi - sayT(t) - A.oda.bot.filter(b => b.t === t).length, botKar = () => { const d = new Set(A.oda.oyn.concat(A.oda.bot).map(o => o.ch)), l = KADRO.filter(k => !d.has(k.id)); return l[Math.random() * l.length | 0].id; };
+  function botDuzen() { for (const t of [0, 1]) while (yerT(t) < 0) { const i = A.oda.bot.map(b => b.t).lastIndexOf(t); if (i < 0) break; A.oda.bot.splice(i, 1); } }
+  A.botMu = ch => !!(A.oda && A.oda.bot && A.oda.bot.some(b => b.ch === ch)); A.bos = t => yerT(t);
+  A.botEkle = (t, hepsi) => { if (A.rol !== 'kur') return; do { if (yerT(t) < 1) break; A.oda.bot.push({ t, ch: botKar() }); } while (hepsi); duyurOda(); };
+  A.botCikar = ch => { if (A.rol !== 'kur') return; A.oda.bot = A.oda.bot.filter(b => b.ch !== ch); duyurOda(); }; A.botDegis = ch => { const b = A.rol === 'kur' && A.oda.bot.find(b => b.ch === ch); if (!b) return; b.ch = botKar(); duyurOda(); return b.ch; };
+  function duyurOda() { botDuzen(); A.bag.forEach(b => yolla(b.c, { t: 'oda', v: SNO, oda: A.oda, no: b.no })); uygula(); }
+  function uygula() { const o = A.oda; if (!o) return; sporKoy(o.spor); Durum.kisi = o.kisi; Durum.sure = o.sure; Durum.zor = o.zor; const hep = o.oyn.concat(o.bot); Durum.A = hep.filter(x => !x.t).map(x => x.ch); Durum.B = hep.filter(x => x.t).map(x => x.ch); if (Durum.ekran === 'secim') secCiz(); }
   A.kendi = () => A.oda && A.oda.oyn.find(o => o.no === A.no); A.uygula = uygula;
-  function istek(no, m) { const o = A.oda.oyn.find(x => x.no === no); if (!o) return; if (m.t === 'sec' && KADRO.some(k => k.id === m.ch) && !A.oda.oyn.some(x => x.ch === m.ch)) o.ch = m.ch; if (m.t === 'takim' && (m.v === 0 || m.v === 1) && m.v !== o.t && sayT(m.v) < A.oda.kisi) o.t = m.v; duyurOda(); }
+  function istek(no, m) { const o = A.oda.oyn.find(x => x.no === no); if (!o) return; if (m.t === 'sec' && KADRO.some(k => k.id === m.ch) && !A.oda.oyn.some(x => x.ch === m.ch)) { const b = A.oda.bot.find(x => x.ch === m.ch); if (b) b.ch = botKar(); o.ch = m.ch; } if (m.t === 'takim' && (m.v === 0 || m.v === 1) && m.v !== o.t && sayT(m.v) < A.oda.kisi) o.t = m.v; duyurOda(); }
   const iste = m => A.rol === 'kur' ? istek(0, m) : yolla(con, m); A.sec = ch => iste({ t: 'sec', ch }); A.takim = v => iste({ t: 'takim', v });
   A.ayar = (a, v) => { if (A.rol !== 'kur' || a === 'kisi' && Math.max(sayT(0), sayT(1)) > v) return; A.oda[a] = v; duyurOda(); };
   async function kur() {
     ayril(); if (kapali()) { A.durum(OZEL_M); return; } A.durum('Oda kuruluyor…'); try { await kitaplik(); } catch (e) { A.durum(hataM(e)); return; } let dene = 0;
     const ac = () => { const kod = Array.from({ length: 5 }, () => HARF[Math.random() * HARF.length | 0]).join(''), p = peer = new Peer(ON + kod, { config: ICE }), z = setTimeout(() => { if (peer === p && !A.rol) { ayril(); A.durum(hataM()); } }, 15000);
-      p.on('open', () => { if (peer !== p || A.rol) return; clearTimeout(z); A.rol = 'kur'; A.kod = kod; A.no = 0; sira = 1; A.bag = []; A.oda = { spor: Durum.spor, kisi: Durum.kisi > 4 ? 4 : Durum.kisi, sure: Durum.sure, zor: Durum.zor, oyn: [{ no: 0, t: 0, ch: Durum.bak }] }; Durum.mod = 'online'; bekciKur(); ekran('secim'); });
+      p.on('open', () => { if (peer !== p || A.rol) return; clearTimeout(z); A.rol = 'kur'; A.kod = kod; A.no = 0; sira = 1; A.bag = []; A.oda = { spor: Durum.spor, kisi: Durum.kisi > 4 ? 4 : Durum.kisi, sure: Durum.sure, zor: Durum.zor, oyn: [{ no: 0, t: 0, ch: Durum.bak }], bot: [] }; Durum.mod = 'online'; bekciKur(); ekran('secim'); });
       p.on('connection', c => { c.on('open', () => gelen(c)); }); p.on('disconnected', () => { if (peer === p && A.rol) setTimeout(() => { try { if (peer === p && p.disconnected && !p.destroyed) p.reconnect(); } catch (e) { } }, 2000); });
       p.on('error', e => { if (peer !== p || A.rol) return; clearTimeout(z); if (e.type === 'unavailable-id' && dene++ < 4) { p.destroy(); ac(); } else { ayril(); A.durum(hataM(e)); } }); }; ac();
   }
@@ -47,7 +53,7 @@ const Ag = (() => {
 
   /* ---------- maç ---------- */
   function baslat() {
-    if (A.rol !== 'kur') return; sarla(); const o = A.oda, dolu = new Set(o.oyn.map(x => x.ch)), bos = karistir(KADRO.filter(k => !dolu.has(k.id))).map(k => k.id), tk = [0, 1].map(t => { const l = o.oyn.filter(x => x.t === t).map(x => x.ch); while (l.length < o.kisi) l.push(bos.pop()); return l; });
+    if (A.rol !== 'kur') return; sarla(); const o = A.oda, hep = o.oyn.concat(o.bot), dolu = new Set(hep.map(x => x.ch)), bos = karistir(KADRO.filter(k => !dolu.has(k.id))).map(k => k.id), tk = [0, 1].map(t => { const l = hep.filter(x => x.t === t).map(x => x.ch); while (l.length < o.kisi) l.push(bos.pop()); return l; });
     const m = { t: 'mac', A: tk[0], B: tk[1], insan: o.oyn.map(x => ({ takim: x.t, ch: x.ch })), sure: o.sure, zor: o.zor, spor: o.spor, forma: Durum.forma }; A.bag.forEach(b => { b.i = o.oyn.findIndex(x => x.no === b.no); b.say = null; yolla(b.c, Object.assign({ ben: b.i }, m)); }); A.ben = 0; macAc(m);
   }
   function macAc(m) { A.mac = false; anlik = []; ol = []; say = [0, 0, 0, 0]; sonGitti = false; gz = 0; sporKoy(m.spor); Durum.A = m.A; Durum.B = m.B; Durum.sure = m.sure; Durum.zor = m.zor; if (Array.isArray(m.forma) && m.forma.length === 2 && m.forma[0] !== m.forma[1] && m.forma.every(i => Number.isInteger(i) && FORMA[i])) { Durum.forma = m.forma; formaKoy(m.forma); } macKurEkran(m.insan, true); M.uzak = A.rol === 'kat'; A.mac = true; sonVeri = performance.now(); boyut(); }
