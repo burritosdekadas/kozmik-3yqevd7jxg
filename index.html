@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kozmik Smaç</title>
+<meta name="claude:search" content="Kozmik Smaç, tarayıcıda oynanan üç boyutlu uzay basketbolu oyunu. İnsan, hayvan ve uzaylı karakterlerden takım kurulur, 3'e 3, 4'e 4 ya da 5'e 5 maç yapılır; şut, pas, smaç, top çalma ve her karaktere özel hareket vardır. Tek kişi, aynı bilgisayarda iki kişi ya da oda koduyla internetten oynanır, telefonda dokunmatik çalışır. Maçlar Satürn'ün uydusu Titan'daki kalabalık Titan Arena'da oynanır; arkada halkalarıyla Satürn görünür.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="stil.css">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#143640"><meta name="apple-mobile-web-app-title" content="Kozmik Smaç"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="simge-192.png"><link rel="apple-touch-icon" href="simge-180.png">
+</head>
+<body>
+<canvas id="ekran"></canvas>
+<div id="yukleniyor"><b>KOZMİK SMAÇ</b><p>Titan Arena hazırlanıyor…</p></div>
+
+<div id="acilis" hidden><p><span>Çınar Ata'nın</span><span>basketbol macerası</span><span>başlıyor</span></p></div>
+
+<section id="baslik" class="ekran" hidden>
+  <div class="logo"><h1><span>Kozmik</span><span>Smaç</span></h1></div>
+  <div class="alt">
+    <div class="modlar" id="modlar">
+      <button data-mod="tek" class="ana">Tek kişi oyna</button>
+      <button data-mod="karsi" class="masa">2 kişi karşılıklı</button>
+      <button data-mod="birlik" class="masa">2 kişi aynı takım</button>
+      <button data-mod="online">İnternetten oyna</button>
+    </div>
+    <div class="modlar kucuk"><button id="nasilB">Nasıl oynanır?</button><button id="sesB">Ses açık</button><button id="indirB" hidden>Oyunu indir</button></div><small id="surumY"></small>
+  </div>
+</section>
+
+<div id="surumK" role="status" hidden><div><b>Yeni sürüm hazır!</b><span id="surumN"></span></div><button id="guncelle" class="ana">Güncelle</button><button id="sonraB">Sonra</button></div>
+
+<section id="secim" class="ekran" hidden>
+  <header><button id="geriB" aria-label="Geri">Geri</button><h2 id="secBas">Takımını kur</h2><button id="davet" hidden>Arkadaş çağır</button></header>
+  <div id="vitrin"><h3 id="vAd"></h3><p id="vOz"></p><div id="vStat"></div></div>
+  <div id="kartlar"></div>
+  <div id="kadrolar"><div class="kadro t0"><b id="tAd0">Güneş</b><div id="yuva0"></div></div><div class="kadro t1"><b id="tAd1">Ay</b><div id="yuva1"></div></div></div>
+  <div id="ayarlar">
+    <div class="sec" id="aKisi" role="group" aria-label="Takım büyüklüğü"></div><div class="sec" id="aSure" role="group" aria-label="Maç süresi"></div><div class="sec" id="aZor" role="group" aria-label="Zorluk"></div>
+    <button id="basla" class="ana" disabled>Maça başla</button>
+  </div>
+</section>
+
+<section id="mac" hidden>
+  <div id="tabela"><div class="ts t0"><i>Güneş</i><b id="s0">0</b></div><div id="saat">3:00</div><div class="ts t1"><b id="s1">0</b><i>Ay</i></div></div>
+  <button id="duraklat" aria-label="Duraklat"><span></span><span></span></button>
+  <div id="oyuncular"></div>
+  <div id="duyuru" aria-live="polite"></div><div id="mini"></div><div id="sutBar"><i></i><u></u></div>
+  <div id="dokun"><div id="cubuk"><i></i></div><div id="tuslar"><button id="tC"><span>Özel</span></button><button id="tB"><span>Pas</span></button><button id="tA"><span>Şut</span></button></div></div>
+</section>
+
+<section id="pencere" hidden><div class="kutu" id="kutu"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="surum.js"></script>
+<script src="karakterler.js"></script>
+<script src="hayvanlar.js"></script>
+<script src="insan.js"></script>
+<script src="arena.js"></script>
+<script src="ses.js"></script>
+<script src="oyun.js"></script>
+<script src="ag.js"></script>
+<script src="arayuz.js"></script>
+<script src="kur.js"></script>
+</body>
+</html>

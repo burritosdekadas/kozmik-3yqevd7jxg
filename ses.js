@@ -1,0 +1,39 @@
+/* Kozmik Smaç - bütün sesler ve müzik burada kodla üretilir */
+'use strict';
+const Ses = (() => {
+  let c, ana, muz, efk, acik = true, gur, adim = 0, sonra = 0, tr = null;
+  function baslat() {
+    if (c) { if (c.state === 'suspended') c.resume(); return; }
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    c = new A(); ana = c.createGain(); ana.gain.value = acik ? .8 : 0; const s = c.createDynamicsCompressor(); ana.connect(s); s.connect(c.destination);
+    muz = c.createGain(); muz.gain.value = .26; muz.connect(ana); efk = c.createGain(); efk.gain.value = .8; efk.connect(ana);
+    gur = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = gur.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    sonra = c.currentTime + .1; setInterval(cal, 60);
+    // sürekli hafif tribün uğultusu
+    const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = gur; n.loop = true; f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = .5; g.gain.value = .035; n.connect(f); f.connect(g); g.connect(efk); n.start();
+  }
+  function ton(f, s, o = {}) { if (!c || !acik) return; const t = o.t || c.currentTime, k = c.createOscillator(), g = c.createGain(); k.type = o.tip || 'sine'; k.frequency.setValueAtTime(f, t); if (o.f2) k.frequency.exponentialRampToValueAtTime(o.f2, t + s); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.v || .3, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + s); k.connect(g); g.connect(o.c || efk); k.start(t); k.stop(t + s + .05); }
+  function hisi(s, o = {}) { if (!c || !acik) return; const t = o.t || c.currentTime, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = gur; f.type = o.tip || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + s); f.Q.value = o.q || .8; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.v || .3, t + (o.gir || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + s); n.connect(f); f.connect(g); g.connect(o.c || efk); n.start(t, Math.random()); n.stop(t + s + .05); }
+  /* özgün müzik: 112 vuruş, dört ölçülük döngü */
+  const nota = n => 440 * Math.pow(2, (n - 69) / 12), kok = [38, 38, 41, 36], bas = [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0], ez = [[0, 7, 12, 15], [0, 7, 10, 15], [0, 7, 12, 16], [0, 7, 10, 14]];
+  function cal() {
+    if (!c || c.state !== 'running') return; if (sonra < c.currentTime - .3) sonra = c.currentTime + .05; const s = 60 / 112 / 4;
+    while (sonra < c.currentTime + .2) {
+      const b = adim % 16, o = (adim >> 4) % 4, t = sonra + (b % 2 ? s * .18 : 0), kat = (adim >> 6) % 4; if (acik) {
+        if (b % 8 === 0 || b === 10) ton(130, .16, { f2: 42, v: .8, t, c: muz }); if (b === 4 || b === 12) { hisi(.15, { f: 1900, v: .5, t, c: muz }); ton(210, .08, { f2: 140, v: .3, t, c: muz }); } hisi(b % 4 === 2 ? .09 : .03, { tip: 'highpass', f: 7500, v: .16, t, c: muz });
+        if (bas[b]) ton(nota(kok[o] + (b === 14 ? 12 : b === 11 ? 10 : 0)), .2, { tip: 'triangle', v: .75, t, c: muz }); if (kat && b % 2 === 0 && (adim * 7) % 5) ton(nota(kok[o] + 24 + ez[o][(b / 2 + (kat > 1 ? o : 0)) % 4]), .16, { tip: 'square', v: .07, t, c: muz }); if (kat > 1 && (b === 0 || b === 6)) for (const e of [0, 7, 15]) ton(nota(kok[o] + 24 + (e === 15 && o === 2 ? 16 : e)), .32, { tip: 'sawtooth', v: .045, t, c: muz });
+      } sonra += s; adim++;
+    }
+  }
+  const E = {
+    sek: () => ton(150, .09, { f2: 68, v: .32 }), pas: () => hisi(.16, { f: 700, f2: 1900, v: .2 }), sut: () => hisi(.22, { f: 500, f2: 1300, v: .16 }), file: () => { hisi(.32, { f: 3800, f2: 1300, v: .55, q: .6 }); }, cember: () => { ton(410, .35, { tip: 'triangle', v: .3 }); ton(617, .25, { v: .16 }); }, cal: () => { hisi(.1, { f: 2300, v: .4 }); ton(500, .12, { f2: 900, tip: 'square', v: .08 }); },
+    blok: () => { hisi(.18, { f: 400, v: .8 }); ton(110, .2, { f2: 50, v: .6 }); }, smac: () => { ton(120, .5, { f2: 32, v: 1 }); hisi(.4, { f: 900, f2: 200, v: .8 }); ton(330, .5, { tip: 'triangle', v: .25 }); }, gicir: () => { const f = 1500 + Math.random() * 700; ton(f, .09, { f2: f * 1.35, tip: 'triangle', v: .07 }); hisi(.09, { f: 2600, f2: 3600, q: 5, v: .16 }); }, zip: () => ton(260, .16, { f2: 520, v: .12 }), sec: () => { ton(520, .07, { tip: 'triangle', v: .22 }); ton(780, .1, { tip: 'triangle', v: .22, t: c && c.currentTime + .06 }); }, geri: () => ton(480, .12, { f2: 260, tip: 'triangle', v: .2 }),
+    duduk: () => { for (const q of [0, .22]) { ton(2350, .17, { tip: 'square', v: .06, t: c && c.currentTime + q }); hisi(.17, { f: 2400, q: 8, v: .3, t: c && c.currentTime + q }); } }, korna: () => { for (const f of [185, 233, 277]) ton(f, 1.1, { tip: 'sawtooth', v: .12 }); }, tik: () => ton(880, .07, { tip: 'square', v: .07 }), ozel: () => { [0, 4, 7, 12, 16].forEach((n, i) => ton(nota(67 + n), .25, { tip: 'square', v: .09, t: c && c.currentTime + i * .055 })); hisi(.5, { f: 400, f2: 4000, v: .25 }); }, dolu: () => { ton(nota(79), .12, { tip: 'triangle', v: .2 }); ton(nota(84), .2, { tip: 'triangle', v: .2, t: c && c.currentTime + .1 }); },
+    buz: () => { [90, 95, 99, 102].forEach((n, i) => ton(nota(n), .3, { v: .13, t: c && c.currentTime + i * .04 })); }, gum: () => { ton(80, .8, { f2: 26, v: 1 }); hisi(.8, { tip: 'lowpass', f: 300, v: .9 }); }, sevinc: (v = 1) => { hisi(1.7, { f: 900, f2: 1300, v: .42 * v, gir: .15, q: .5 }); hisi(1.4, { f: 1900, v: .16 * v, gir: .25 }); for (let i = 0; i < 4 * v; i++) ton(900 + Math.random() * 700, .35, { f2: 1500 + Math.random() * 900, v: .035, t: c && c.currentTime + Math.random() * .7 }); }, off: () => hisi(1, { f: 420, f2: 260, v: .4, gir: .12 }), kazan: () => { [62, 66, 69, 74, 69, 74, 78].forEach((n, i) => { for (const e of [0, 12]) ton(nota(n + e), .32, { tip: e ? 'triangle' : 'square', v: .1, t: c && c.currentTime + i * .15 }); }); }
+  };
+  try { const y = () => { tr = speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang)); }; y(); speechSynthesis.addEventListener('voiceschanged', y); } catch (e) { }
+  return {
+    baslat, cal(n, a) { if (c && acik) E[n](a); }, soyle(m) { if (!tr || !acik || !c) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m); u.voice = tr; u.lang = 'tr-TR'; u.rate = 1.15; u.pitch = 1.25; u.volume = .9; speechSynthesis.speak(u); } catch (e) { } },
+    ac(v) { acik = v; if (ana) ana.gain.value = v ? .8 : 0; if (!v) try { speechSynthesis.cancel(); } catch (e) { } }, get acik() { return acik; }, dur(v) { if (c) v ? c.suspend() : c.resume(); }
+  };
+})();
