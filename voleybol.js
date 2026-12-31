@@ -168,7 +168,7 @@ const Voley = (() => {
   /* tuş adları: top kimdeyse ona göre değişir */
   function tusAd(p) {
     const T = M.top, uz = M.uzak, oy = uz ? T.oy : oyT(), n = uz ? (oy === p.t ? T.n : 0) : kac(p.t), biz = oy === p.t && T.mod === 'uc', tek = M.kilit, dolu = p.enerji >= 100; let l;
-    if (T.sahip === p) l = [['Servis at', 1], ['Pas', 0], ['Plonjon', 0], ['', 0]]; else if (biz) l = [[n ? 'Smaç' : 'Karşıla', 1], [n === 2 ? 'Karşıya at' : 'Pas', 1], n && dolu ? ['Süper smaç', 1] : ['Plonjon', 1], tek ? ['', 0] : ['Oyuncu değiştir', 1]]; else l = [['Blok yap', 1], ['Pas', 0], ['Plonjon', 1], tek ? ['', 0] : ['Oyuncu değiştir', 1]];
+    if (T.sahip === p) l = [['Servis at', 1], ['Pas', 0], ['Topa atla', 0], ['', 0]]; else if (biz) l = [[n ? 'Smaç' : 'Karşıla', 1], [n === 2 ? 'Karşıya at' : 'Pas', 1], n && dolu ? ['Süper smaç', 1] : ['Topa atla', 1], tek ? ['', 0] : ['Oyuncu değiştir', 1]]; else l = [['Blok yap', 1], ['Pas', 0], ['Topa atla', 1], tek ? ['', 0] : ['Oyuncu değiştir', 1]];
     l.sv = !biz && T.sahip !== p; return l;
   }
   function kam(K, B, dik, q) { const T = M.top, y = Math.max(0, T.y - 3); if (dik) { K.set(-(VB.X + 9.6) * q, 10.8, sinir(T.z, -5, 5) * .42); B.set(1.2 * q, 1.5 + y * .3, sinir(T.z, -5, 5) * .4); } else { const g = Math.max(0, 1.75 - kamera.aspect) * 6, x = sinir(T.x, -9, 9); K.set(x * .4, 6.9 + g * .3, 15.9 + g); B.set(x * .46, 2.35 + y * .28, -.7); } }
