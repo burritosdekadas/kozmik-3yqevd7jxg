@@ -55,7 +55,7 @@ const Ag = (() => {
   const yerT = t => A.oda.kisi - sayT(t) - A.oda.bot.filter(b => b.t === t).length, botKar = () => { const d = new Set(A.oda.oyn.concat(A.oda.bot).map(o => o.ch)), l = KADRO.filter(k => !d.has(k.id)); return l[Math.random() * l.length | 0].id; };
   function botDuzen() { for (const t of [0, 1]) while (yerT(t) < 0) { const i = A.oda.bot.map(b => b.t).lastIndexOf(t); if (i < 0) break; A.oda.bot.splice(i, 1); } }
   A.botMu = ch => !!(A.oda && A.oda.bot && A.oda.bot.some(b => b.ch === ch)); A.bos = t => yerT(t);
-  A.botEkle = (t, hepsi) => { if (A.rol !== 'kur') return; do { if (yerT(t) < 1) break; A.oda.bot.push({ t, ch: botKar() }); } while (hepsi); duyurOda(); };
+  A.botEkle = (t, ch) => { if (A.rol !== 'kur' || yerT(t) < 1 || A.oda.oyn.concat(A.oda.bot).some(o => o.ch === ch)) return false; A.oda.bot.push({ t, ch }); duyurOda(); return true; };
   A.botKoy = (ch, yeni) => { const b = A.rol === 'kur' && A.oda.bot.find(b => b.ch === ch); if (!b || A.oda.oyn.concat(A.oda.bot).some(o => o !== b && o.ch === yeni)) return false; b.ch = yeni; duyurOda(); return true; };
   A.botCikar = ch => { if (A.rol !== 'kur') return; A.oda.bot = A.oda.bot.filter(b => b.ch !== ch); duyurOda(); }; A.botDegis = ch => { const b = A.rol === 'kur' && A.oda.bot.find(b => b.ch === ch); if (!b) return; b.ch = botKar(); duyurOda(); return b.ch; };
   const macVar = () => A.mac && M && M.faz !== 'bitti';

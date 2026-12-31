@@ -149,3 +149,5 @@ kbd{display:inline-block;font:700 14px Rubik,sans-serif;background:var(--murdum)
 @media (max-height:420px) and (min-aspect-ratio:1/1){.elS{margin-top:8px}.elS button{padding:7px 8px}.elS svg{width:118px}}
 #pencere .kutu:has(.elS){padding-bottom:22px}
 *{touch-action:manipulation}
+/* yan telefonda 4-5 kişilik takım: yerler parmakla basılacak genişlikte kalsın, takım rengi zaten belli */
+@media (max-height:480px) and (min-aspect-ratio:1/1){.kadro:has(.yuva:nth-child(4)):has(.karis)>b{display:none}.kadro:has(.yuva:nth-child(4)):has(.karis){gap:8px;padding-left:9px;padding-right:9px}.kadro:has(.yuva:nth-child(4)) .karis{padding:4px 9px;font-size:13px}}
