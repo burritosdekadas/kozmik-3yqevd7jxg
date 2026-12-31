@@ -2,6 +2,10 @@
    Karakter yüzü +z yönüne bakar. Her eklem (joint) kendi içinde tek parçaya birleştirilir (pisir). */
 'use strict';
 const TAU = Math.PI * 2;
+/* Telefon, bellek dolunca ya da oyun arka plana geçince çizim tuvallerini boşaltabiliyor (yüzler, bayraklar, portreler kayboluyordu).
+   Bu yüzden tuvaller ekran kartında değil ana bellekte tutulur, bitmiş resimler de tuvalden çıkarılıp düz veri olarak saklanır. */
+{ const e = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, a) { return e.call(this, t, t === '2d' ? Object.assign({ willReadFrequently: true }, a) : a); }; }
+function sabitDoku(c) { const t = new THREE.Texture(c.getContext('2d').getImageData(0, 0, c.width, c.height)); t.needsUpdate = true; c.width = c.height = 0; return t; }
 /* dört forma: f = arayüz ve halka rengi */
 const FORMA = [{ forma: '#f7b51c', serit: '#ae1220', f: '#ffc21f', y: '#5c0a12', ad: 'Sarı kırmızı', takim: 'Güneş', kod: 'gunes' }, { forma: '#1b1c21', serit: '#f4f2ec', f: '#f4f2ec', y: '#17181c', ad: 'Siyah beyaz', takim: 'Ay', kod: 'ay' }, { forma: '#0f7f41', serit: '#cf1a2c', f: '#36c26b', y: '#7d0d18', ad: 'Yeşil kırmızı', takim: 'Dünya', kod: 'dunya' }, { forma: '#1a2c74', serit: '#f9cf1d', f: '#5b83ff', y: '#0d1740', ad: 'Sarı lacivert', takim: 'Neptün', kod: 'neptun' }];
 const RENK = { gunes: FORMA[0], ay: FORMA[1] }, formaKoy = l => { RENK.gunes = FORMA[l[0]]; RENK.ay = FORMA[l[1]]; const s = document.documentElement.style; [RENK.gunes, RENK.ay].forEach((r, i) => { s.setProperty('--f' + i, r.f); s.setProperty('--y' + i, r.y); document.querySelectorAll(`.ts.t${i} i, #tAd${i}`).forEach(e => { e.textContent = e.id && Durum.mod === 'karsi' ? i + 1 + '. oyuncu' : r.takim; }); }); Arena.formalar(); };
@@ -90,7 +94,7 @@ function kapakKoy(g, x, y, z, r, d, boy, renk) { // üst göz kapağı: kırpar,
   k.position.set(x, y, z); k.rotation.y = d; k.scale.set(r * 1.07, r * boy * 1.07, r * .74); k.userData.hazir = m.userData.hazir = true; m.rotation.order = 'ZXY'; m.rotation.x = -.6; m.userData.s = x > .01 ? 1 : x < -.01 ? -1 : 0; m.receiveShadow = true; k.add(m); g.add(k); (g.userData.kap = g.userData.kap || []).push(m);
 }
 function agizKoy(g, x, y, z, r, egim) { // sevinince açılan gülen ağız
-  if (!agizM) { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), yol = () => { q.beginPath(); q.moveTo(8, 26); q.quadraticCurveTo(64, 40, 120, 26); q.bezierCurveTo(116, 142, 12, 142, 8, 26); }; yol(); q.fillStyle = '#4d1322'; q.fill(); q.save(); yol(); q.clip(); q.fillStyle = '#f2788f'; q.beginPath(); q.ellipse(64, 106, 32, 24, 0, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.moveTo(0, 0); q.lineTo(128, 0); q.lineTo(128, 42); q.quadraticCurveTo(64, 58, 0, 42); q.fill(); q.restore(); q.lineWidth = 6; q.strokeStyle = '#3a0d18'; yol(); q.stroke(); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; agizM = new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: .45, envMapIntensity: .5 }); agizG = new THREE.PlaneGeometry(2.3, 2.3); }
+  if (!agizM) { const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), yol = () => { q.beginPath(); q.moveTo(8, 26); q.quadraticCurveTo(64, 40, 120, 26); q.bezierCurveTo(116, 142, 12, 142, 8, 26); }; yol(); q.fillStyle = '#4d1322'; q.fill(); q.save(); yol(); q.clip(); q.fillStyle = '#f2788f'; q.beginPath(); q.ellipse(64, 106, 32, 24, 0, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.moveTo(0, 0); q.lineTo(128, 0); q.lineTo(128, 42); q.quadraticCurveTo(64, 58, 0, 42); q.fill(); q.restore(); q.lineWidth = 6; q.strokeStyle = '#3a0d18'; yol(); q.stroke(); const t = sabitDoku(c); t.encoding = THREE.sRGBEncoding; agizM = new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: .45, envMapIntensity: .5 }); agizG = new THREE.PlaneGeometry(2.3, 2.3); }
   const m = new THREE.Mesh(agizG, agizM); m.scale.setScalar(r); m.position.set(x, y - r * .52, z + .03); m.rotation.x = egim; m.visible = false; m.userData.hazir = true; g.add(m); g.userData.agiz = m;
 }
 function goz(g, x, y, z, r, o = {}) { // büyük çizgi film gözü
@@ -107,7 +111,7 @@ function rakam(g, yazi, renk, r, y, w, h, arka) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   x.font = '900 104px Rubik, Arial Black, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = renk; x.fillText(yazi, 64, 70);
   const a = w / r, geo = new THREE.CylinderGeometry(r, r, h, 10, 1, true, (arka ? Math.PI : 0) - a / 2, a);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: Object.assign(new THREE.CanvasTexture(c), { encoding: THREE.sRGBEncoding, anisotropy: 8 }), transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.y = y; m.userData.hazir = true; g.add(m);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: Object.assign(sabitDoku(c), { encoding: THREE.sRGBEncoding, anisotropy: 8 }), transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.y = y; m.userData.hazir = true; g.add(m);
 }
 
 /* Aynı eklemdeki tüm parçaları malzeme türüne göre tek ağ yapar. */
@@ -190,7 +194,7 @@ function forma(R, t, w, h, o = {}) { // sporcu gövdesi: geniş omuz, ince bel, 
   for (const s of [1, -1]) koy(g, parca(bant(s * Math.PI / 2 - .24, s * Math.PI / 2 + .24, Y0, h * .72, .006, 4, 14), t.serit));
   koy(g, Insan.tup([[-.17, w * .5, w * .46], [-.12, w * .86, w * .74], [-.04, w * .99, w * .84], [.02, w * .93, w * .78]], t.serit, 24, 8)); // şortun beli
   for (const s of ['L', 'R']) R['kol' + s].userData.kil = [-9, -r * 2.1]; for (const s of ['L', 'R']) koy(R['kol' + s], Insan.tup([[-r * 1.75, r * 1.78, r * 1.86], [-r * .8, r * 1.66, r * 1.74], [r * .3, r * 1.52, r * 1.6], [r * 1.1, r * .95, r * 1.05], [r * 1.5, .004, .004]], t.serit, 18, 12, (a, y) => 1 + .03 * Math.sin(a * 4 + y * 30)), Insan.tup([[-r * 1.8, r * 1.84, r * 1.92], [-r * 1.55, r * 1.82, r * 1.9]], t.forma, 18, 1));
-  if (o.no) for (const [a, y0, y1, ga] of [[0, h * .2, h * .74, .62], [Math.PI, h * .16, h * .8, .76]]) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = `900 ${o.no.length > 1 ? 92 : 112}px Rubik, Arial Black, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = t.serit; x.fillText(o.no, 64, 70, 122); const m = new THREE.Mesh(bant(a - ga, a + ga, y0, y1, .008, 12, 8), new THREE.MeshStandardMaterial({ map: Object.assign(new THREE.CanvasTexture(c), { encoding: THREE.sRGBEncoding, anisotropy: 8 }), transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 })); m.userData.hazir = true; g.add(m); }
+  if (o.no) for (const [a, y0, y1, ga] of [[0, h * .2, h * .74, .62], [Math.PI, h * .16, h * .8, .76]]) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = `900 ${o.no.length > 1 ? 92 : 112}px Rubik, Arial Black, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = t.serit; x.fillText(o.no, 64, 70, 122); const m = new THREE.Mesh(bant(a - ga, a + ga, y0, y1, .008, 12, 8), new THREE.MeshStandardMaterial({ map: Object.assign(sabitDoku(c), { encoding: THREE.sRGBEncoding, anisotropy: 8 }), transparent: true, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 })); m.userData.hazir = true; g.add(m); }
 }
 
 /* aile üyeleri insan.js içinde çizilir */
