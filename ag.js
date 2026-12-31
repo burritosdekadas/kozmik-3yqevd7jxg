@@ -104,7 +104,7 @@ const Ag = (() => {
     else if (m.t === 'kapandi') koptu('Maçı kuran çıktı.'); else if (m.t === 'dolu') { ayril(); A.durum('Bu maçta boş yer kalmamış. Biri çıkarsa linke yeniden dokunabilirsin.'); }
     else if (m.t === 'surum') { const g = !!A.rol; ayril(); if (g) ekran('baslik'); A.durum('Oyun sürümleri farklı. İkiniz de oyunu kapatıp açın, Güncelle tuşu çıkarsa basın, sonra linke yeniden dokunun.'); }
     else if (m.t === 'oda') { A.oda = m.oda; A.no = m.no; if (!A.rol) { A.rol = 'kat'; Durum.mod = 'online'; uyanik(true); dogB = performance.now() - 17000; if (!A.mac) ekran('secim'); A.girdi('kat'); } else uygula(); }
-    else if (m.t === 'mac') { if (!A.rol) { A.rol = 'kat'; Durum.mod = 'online'; uyanik(true); dogB = performance.now() - 14000; } macId = m.id; A.ben = m.ben; macAc(m); }
+    else if (m.t === 'mac') { const ilk = !A.rol; if (ilk) { A.rol = 'kat'; Durum.mod = 'online'; uyanik(true); dogB = performance.now() - 14000; } macId = m.id; A.ben = m.ben; macAc(m); if (ilk) A.girdi('kat'); }
     else if (m.t === 'yeni') { if (M && A.mac && m.i === M.insan.length) { const h = { i: m.i, t: m.takim, p: null }; M.insan.push(h); kontrol(h, M.takim[m.takim].find(p => p.ch.id === m.ch)); if (h.p) Olay.duyur(h.p.ch.ad + ' maça katıldı!', '#8ff5e4', 2, 1); } }
     else if (m.t === 'rtc') { if (pcK && pcK.signalingState === 'have-local-offer') pcK.setRemoteDescription({ type: 'answer', sdp: m.s }).catch(() => { }); }
     else if (m.t === 'ol' && A.mac) olaylar(m.l); else if (m.t === 'son' && A.mac && M) M.oyn.forEach((q, i) => { [q.ist.sayi, q.ist.rib, q.ist.cal, q.ist.blok] = m.ist[i]; });
