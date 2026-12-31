@@ -47,7 +47,7 @@ const Ses = (() => {
     const sec = g => { const l = SPIKER.k[g]; if (!l) return; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === sonS[g]) i = (i + 1) % l.length; sonS[g] = i; return l[i]; }, sira = [kim && sec('ad_' + kim), sec(grup), ek && sec(ek)].filter(Boolean); if (!sira.length) return;
     if (surer) { konus.g.gain.setTargetAtTime(0, t, .025); konus.l.forEach(k => { try { k.stop(t + .12); } catch (e) { } }); }
     const g = c.createGain(), l = []; g.connect(spkK); let z = t + (surer ? .1 : .03);
-    sira.forEach(([b, s], i) => { const k = c.createBufferSource(); k.buffer = spk; k.connect(g); k.start(z, b, s); l.push(k); z += s + (i === sira.length - 1 ? 0 : i || !kim ? .16 : .03); });
+    sira.forEach(([b, s], i) => { const k = c.createBufferSource(); k.buffer = spk; k.connect(g); k.start(z, b, s); l.push(k); z += s + (i === sira.length - 1 ? 0 : i || !kim ? .1 : 0); });
     konus = { g, l, onem, bit: z, grup, kim }; for (const [k, a, b] of [[muz, .13, .26], [trbK, TRB * .6, TRB]]) if (k) { k.gain.cancelScheduledValues(t); k.gain.setTargetAtTime(a, t, .06); k.gain.setTargetAtTime(b, z, .25); }
   }
   function ton(f, s, o = {}) { if (!c || !acik) return; const t = o.t || c.currentTime, k = c.createOscillator(), g = c.createGain(); k.type = o.tip || 'sine'; k.frequency.setValueAtTime(f, t); if (o.f2) k.frequency.exponentialRampToValueAtTime(o.f2, t + s); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.v || .3, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + s); k.connect(g); g.connect(o.c || efk); k.start(t); k.stop(t + s + .05); }

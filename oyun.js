@@ -299,7 +299,7 @@ function topAdim(dt) {
 }
 
 /* ---------- görüntüyü eşitle ---------- */
-const ayakV = new THREE.Vector3(), elL = { v: new THREE.Vector3(), w: 0 }, elR = { v: new THREE.Vector3(), w: 0 };
+const topEks = new THREE.Vector3(), ayakV = new THREE.Vector3(), elL = { v: new THREE.Vector3(), w: 0 }, elR = { v: new THREE.Vector3(), w: 0 };
 /* eller topu izler: her karede sol ve sağ elin dünyadaki hedefi ve ne kadar uyacağı bulunur, kol açısını poz() çözer */
 function elHedef(p, mod, fx, fz) {
   if (M.voley) return Voley.eller(p, mod, elL, elR, fx, fz);
@@ -316,7 +316,7 @@ function elHedef(p, mod, fx, fz) {
   return kol;
 }
 function goster(dt) {
-  if (!M) return; const T = M.top, z = M.zaman, s = T.sahip; topAg.visible = T.mod !== 'bekle'; topAg.position.set(T.x, T.y, T.z); topAg.userData.h.visible = false; for (const m of [topAg.userData.m, topAg.userData.v]) { m.rotation.x += dt * 9; m.rotation.z += dt * 3; } Voley.isaret();
+  if (!M) return; const T = M.top, z = M.zaman, s = T.sahip; topAg.visible = T.mod !== 'bekle'; topAg.position.set(T.x, T.y, T.z); topAg.userData.h.visible = false; if (M.voley) { const dx = T.x - (T.ox == null ? T.x : T.ox), dz = T.z - (T.oz == null ? T.z : T.oz), d = Math.hypot(dx, dz); T.ox = T.x; T.oz = T.z; if (d > .0005 && d < 2) { topEks.set(dz / d, 0, -dx / d); for (const m of [topAg.userData.m, topAg.userData.v]) m.rotateOnWorldAxis(topEks, Math.min(.9, d / .26 * .55)); } } else for (const m of [topAg.userData.m, topAg.userData.v]) { m.rotation.x += dt * 9; m.rotation.z += dt * 3; } Voley.isaret();
   topGolge.visible = topAg.visible && T.y < 3; { const a = Math.max(0, T.y - .3); topGolge.position.set(T.x, .014, T.z); topGolge.scale.setScalar(.62 + a * .5); topGolge.material.opacity = .62 * Math.exp(-a * 1.5); }
   for (const p of M.oyn) {
     const R = p.R, v = Math.hypot(p.vx, p.vz), fx = Math.sin(p.yon), fz = Math.cos(p.yon), il = (p.vx * fx + p.vz * fz) / 6, ya = (p.vx * -fz + p.vz * fx) / 6; let mod = p.mod, q = null, du = 0, tem = 0, yn = 0;
@@ -325,7 +325,7 @@ function goster(dt) {
     if (M.voley) mod = Voley.mod(p); else if (dusuk(p)) mod = 'sendele'; else if (mod === 'normal') { if (M.faz === 'bitti') mod = (M.skor[p.t] > M.skor[1 - p.t]) ? 'sevin' : 'uzgun'; else if (M.faz === 'sayi' && M.ft < 1.3) mod = p.t !== M.bas ? 'sevin' : v < 1 ? 'uzgun' : 'normal'; else if (s && q === s && uzak(p, s) < 3.2) mod = p.fx.baski > 0 ? 'perde' : 'savun'; else if (!s && tem > .05 && T.y > 1.6 && Math.abs(T.x) > 6) mod = 'perde'; else if (M.faz === 'giris') mod = v < .5 ? (p.i ? 'savun' : 'poz') : 'normal'; }
     const f1 = 1 - Math.pow(.0002, dt); p.yk = (p.yk || 0) + (du - (p.yk || 0)) * f1; p.tk = (p.tk || 0) + (tem - (p.tk || 0)) * f1; p.yo = (p.yo || 0) + (yn - (p.yo || 0)) * f1; const dn = dt ? (((p.yon - (p.yonO == null ? p.yon : p.yonO)) + Math.PI * 3) % TAU - Math.PI) / dt : 0; p.yonO = p.yon; p.dn = (p.dn || 0) + (sinir(dn, -5, 5) - (p.dn || 0)) * f1;
     R.kok.position.set(p.x, p.y, p.z); R.kok.rotation.set(M.voley ? Voley.egim(p) : 0, p.yon, 0, 'YXZ'); if (M.voley && p.mod === 'dal') R.kok.position.y += .16 * Voley.egim(p); const e = p.e, h = p.insan;
-    const ck = elHedef(p, mod, fx, fz); poz(R, { iL: elL, iR: elR, hiz: Math.min(1, v / 6), il: sinir(il, -1.1, 1.25), ya: sinir(ya, -1, 1), don: p.dn * Math.min(1, v / 5), mod, t: p.mt, top: s === p, sek: p.sek || 0, faz: p.faz, zaman: z, p, du: p.yk, tem: p.tk, yn: p.yo, es: ck ? ck : s === p ? p.elS : s && s.t !== p.t ? -s.elS : p.elS, u: p.u, yan: p.yan, hr: HR[p.hri], tip: p.tip, birak: p.birak, siki: p.fx.siki > 0, egil: p.fx.egil > 0, kanca: p.fx.kanca > 0, blok: p.fx.blok > 0, bak: p.fx.bak > 0 }, dt);
+    const ck = elHedef(p, mod, fx, fz); poz(R, { iL: elL, iR: elR, hiz: Math.min(1, v / 6), il: sinir(il, -1.1, 1.25), ya: sinir(ya, -1, 1), don: p.dn * Math.min(1, v / 5), mod, t: p.mt, top: s === p, sek: p.sek || 0, faz: p.faz, zaman: z, p, du: p.yk, tem: p.tk, yn: p.yo, es: ck ? ck : s === p ? p.elS : s && s.t !== p.t ? -s.elS : p.elS, u: p.u, yan: p.yan, hr: HR[p.hri], tip: p.tip, birak: p.birak, siki: p.fx.siki > 0, egil: p.fx.egil > 0, kanca: p.fx.kanca > 0, blok: p.fx.blok > 0, bak: p.fx.bak > 0, vo: M.voley ? Voley.ek(p) : null }, dt);
     e.kok.position.set(p.x, 0, p.z); e.secili.visible = e.ok.visible = h != null && M.faz !== 'bitti'; if (h != null) { const c = (Ag.mac ? h !== Ag.ben : h) ? '#8ff5e4' : p.fx.baski > 0 ? '#ff9a3c' : '#ffffff'; e.secili.material.color.set(c); e.ok.material.color.set(c); e.ok.position.y = p.y + p.boy + .5 + Math.sin(z * 6) * .08; e.ok.rotation.y = z * 2; }
     R.kok.updateMatrixWorld(true); const bb = R.b.bacak * R.olcu; e.ayak.forEach((m, i) => { ayakV.set(0, -R.b.bacak * .5, R.b.bacakR * .7).applyMatrix4((i ? R.dizR : R.dizL).matrixWorld); const a = Math.max(0, ayakV.y); m.position.set(ayakV.x - p.x, .013, ayakV.z - p.z); m.rotation.z = p.yon; m.scale.set(.34 + a * .5 + p.en * .2, .5 + a * .5 + p.en * .2, 1); m.material.opacity = .72 * Math.exp(-a * 3.2 / bb); });
     e.alt.position.y = .012; e.alt.scale.setScalar(p.en * 3.4 + p.y * .5); e.alt.material.opacity = .34 * Math.exp(-p.y * .9);
