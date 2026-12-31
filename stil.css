@@ -20,7 +20,7 @@ button.ana{background:var(--sari);box-shadow:0 5px 0 #b86a12;font-size:20px;font
 .logo{margin-top:clamp(14px,4.5vh,48px);transform:rotate(-4deg)}
 h1{font-size:clamp(50px,min(13vw,19vh),150px);line-height:.86;color:var(--sari);display:grid;filter:drop-shadow(0 .06em 0 #b8431c) drop-shadow(0 .05em 0 var(--koyu))}h1 span{-webkit-text-stroke:.035em var(--koyu);paint-order:stroke fill}h1 span+span{font-size:1.3em;color:var(--krem);margin-left:.5em}
 .logo p{font:700 clamp(15px,2.2vw,22px)/1.2 Rubik,sans-serif;margin-top:.7em;text-shadow:0 2px 6px #000}.alt{display:grid;gap:14px;width:100%}.modlar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.modlar button:not(.ana){font-size:17px}.kucuk button{min-height:44px;background:#4a1230;color:var(--krem);box-shadow:0 4px 0 #22061a;font-size:15px!important}
-.telefon .masa{display:none}
+
 #surumY{opacity:.8;font-size:13px;margin-top:-6px}.adim{text-align:left;margin:0 auto 12px;max-width:420px;font-size:17px;line-height:1.5}.adim li{margin:6px 0}
 /* oyun seçme tuşu */
 #sporS{justify-self:center}#sporS button{font-size:18px;font-weight:900;min-height:44px;padding:6px 22px}#sporS button[aria-pressed=true]{background:#8ff5e4;color:#0b3a40}@media (max-height:320px) and (min-aspect-ratio:1/1){#sporS{position:absolute;left:max(12px,env(safe-area-inset-left));top:10px;flex-direction:column}#sporS button{font-size:15px;min-height:36px;padding:3px 16px}}
