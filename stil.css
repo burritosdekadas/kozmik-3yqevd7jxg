@@ -153,3 +153,5 @@ kbd{display:inline-block;font:700 14px Rubik,sans-serif;background:var(--murdum)
 @media (max-height:480px) and (min-aspect-ratio:1/1){.kadro:has(.yuva:nth-child(4)):has(.karis)>b{display:none}.kadro:has(.yuva:nth-child(4)):has(.karis){gap:8px;padding-left:9px;padding-right:9px}.kadro:has(.yuva:nth-child(4)) .karis{padding:4px 9px;font-size:13px}}
 
 .kart img,.yuva img,.oy img{pointer-events:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* dik telefon: ayarlar iki sıraya iner, kartlara yer açılır */
+@media (max-aspect-ratio:1/1) and (min-height:741px) and (max-width:480px){#ayarlar{gap:7px 6px}#ayarlar .sec{padding:3px}#ayarlar .sec button{padding:4px clamp(4px,1.5vw,8px);font-size:clamp(12.5px,3.5vw,14px);min-height:40px;white-space:nowrap}#ayarlar .ana{flex:1 1 120px;min-height:44px;font-size:17px;padding:6px 8px;white-space:nowrap}#vitrin{padding:8px 12px}#vOz{font-size:13px;line-height:1.25;margin:2px 0 4px}.kart img{height:calc(100% - 12px)}}
