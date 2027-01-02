@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kozmik Smaç sayıları</title>
+<link rel="icon" href="simge-192.png">
+<style>
+body{margin:0;background:#2c0a1f;color:#fff3df;font:500 17px/1.45 Rubik,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:26px;margin:0 0 18px}
+.ust{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ust div{background:#4a1230;border-radius:16px;padding:16px}
+.ust b{display:block;font-size:42px;line-height:1.1;color:#ffc42e;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:22px 0 10px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 6px;border-bottom:1px solid #6b2a4c}th:first-child,td:first-child{text-align:left}th{font-size:15px}
+p{font-size:15px;color:#e9cdbf}
+button{font:700 17px Rubik,system-ui,sans-serif;background:#ffc42e;color:#4a1230;border:0;border-radius:14px;min-height:48px;padding:10px 22px}
+</style>
+</head>
+<body>
+<main>
+<h1>Kozmik Smaç kaç kez oynandı?</h1>
+<div class="ust"><div><b id="c">…</b>telefon ya da bilgisayar</div><div><b id="m">…</b>maç</div></div>
+<table><thead><tr><th>Gün</th><th>Açan cihaz</th><th>Başlayan maç</th></tr></thead><tbody id="g"></tbody></table>
+<p id="n" role="status">Sayılar alınıyor…</p>
+<button id="y">Yenile</button>
+<p>Sayım 2 Ocak 2027'de başladı. Aynı kişi iki ayrı cihazdan girerse iki sayılır. Herkesin önce oyunu güncellemesi gerekir.</p>
+</main>
+<script>
+const YER='https://abacus.jasoncameron.dev/get/',ALAN=window.SAY_ALAN||'ks-q7m2xv94tb',$=i=>document.getElementById(i);
+const gun=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+async function al(k){const r=await fetch(YER+ALAN+'/'+k,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(r.status===404)return 0;if(!r.ok)throw r.status;return (await r.json()).value;}
+async function goster(){
+  $('y').disabled=true;$('n').textContent='Sayılar alınıyor…';
+  try{
+    const gl=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);return d;}),[c,m,...s]=await Promise.all(['cihaz','mac',...gl.flatMap(d=>['cihaz-'+gun(d),'mac-'+gun(d)])].map(al));
+    $('c').textContent=c;$('m').textContent=m;$('g').textContent='';
+    gl.forEach((d,i)=>{const t=document.createElement('tr');[i?d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'}):'Bugün',s[i*2],s[i*2+1]].forEach(x=>{const e=document.createElement('td');e.textContent=x;t.append(e);});$('g').append(t);});
+    $('n').textContent='Son 7 gün gösteriliyor.';
+  }catch(e){$('n').textContent='Sayılar şu an alınamadı. Birkaç saniye sonra Yenile\'ye bas.';}
+  $('y').disabled=false;
+}
+$('y').onclick=goster;goster();
+</script>
+</body>
+</html>

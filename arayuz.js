@@ -97,6 +97,7 @@ function formaSec(tamam) {
     dugmeler(k, [['Maça çık', tamam, 1], ['Geri', pencereKapat]]); });
 }
 function macBaslat() {
+  if (Ag.rol !== 'kat') Say.mac();
   if (Ag.rol) return Ag.baslat(); macKurEkran([{ takim: 0 }]);
 }
 function macKurEkran(h, kilit) {
